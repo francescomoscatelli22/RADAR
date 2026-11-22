@@ -10,6 +10,7 @@ import { FORMAT_LABEL, type Format } from "@/lib/feed";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import PageTitle from "@/components/ui/PageTitle";
+import EmptyState from "@/components/ui/EmptyState";
 import { FeedCardSkeleton } from "./FeedCard";
 import FeedView from "./FeedView";
 import FormatFilter from "./FormatFilter";
@@ -59,16 +60,15 @@ export default function ForYou() {
         topics={topics}
         format={format}
         empty={
-          <div className="border-[3px] border-cream bg-surface p-6 text-center shadow-zine">
-            <Icon name="radar" size={40} className="mx-auto mb-3 text-signal" />
-            <h2 className="font-display text-2xl font-extrabold">
-              {format === "all" ? "Raidar è in ascolto" : `Nessun ${FORMAT_LABEL[format].toLowerCase()} per ora`}
-            </h2>
-            <p className="mx-auto mt-2 max-w-[30ch] font-accent text-xl italic text-cream-2">
-              {format === "all"
+          <EmptyState
+            label="0 segnali"
+            title={format === "all" ? "Raidar è in ascolto" : `Nessun ${FORMAT_LABEL[format].toLowerCase()} per ora`}
+            text={
+              format === "all"
                 ? "Nessun segnale per i tuoi argomenti, ancora. Prova ad aggiungerne altri."
-                : "Il radar non ha captato niente di questo formato nei tuoi argomenti."}
-            </p>
+                : "Il radar non ha captato niente di questo formato nei tuoi argomenti."
+            }
+          >
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
               {format !== "all" && (
                 <Button variant="ghost" onClick={() => setFormat("all")}>
@@ -77,7 +77,7 @@ export default function ForYou() {
               )}
               <Button href="/argomenti">Cambia argomenti</Button>
             </div>
-          </div>
+          </EmptyState>
         }
       />
     </>

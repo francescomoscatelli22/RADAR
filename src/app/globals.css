@@ -156,6 +156,91 @@ html.in-phone-frame body::-webkit-scrollbar {
   animation: none;
 }
 
+/*
+  Strumenti da radar (stessi elementi dell'intro, riusati nelle altre schermate).
+  - radar-sweep / radar-blip: lancetta e puntino del mini radar (5 s a giro, come nell'intro)
+  - pixel-bar / pixel-cell: barra a pixel "in corso"
+  - ruler: scala graduata (tacche) che prende il colore del testo
+  - hud-corners: quattro angoli gialli attorno a un riquadro
+*/
+@keyframes radar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.radar-sweep {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: radar-spin 5s linear infinite;
+}
+/* il puntino sta a ~45° dal nord: la lancetta lo raggiunge a 0,6 s e poi svanisce in circa 3 s */
+@keyframes radar-blip {
+  0%,
+  12% {
+    opacity: 0;
+  }
+  13% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+.radar-blip {
+  animation: radar-blip 5s linear infinite;
+}
+
+@keyframes pixel-scan {
+  0%,
+  70%,
+  100% {
+    background-color: rgb(255 253 245 / 0.1);
+  }
+  8% {
+    background-color: var(--color-accent);
+  }
+  25% {
+    background-color: var(--color-signal);
+  }
+}
+.pixel-cell {
+  background-color: rgb(255 253 245 / 0.1);
+  animation: pixel-scan 1.2s linear infinite;
+}
+
+.ruler {
+  display: block;
+  height: 8px;
+  background-image:
+    repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 30px),
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 6px);
+  background-size:
+    100% 100%,
+    100% 50%;
+  background-position:
+    0 100%,
+    0 100%;
+  background-repeat: no-repeat;
+}
+
+.hud-corners::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  --c: var(--color-signal);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 3px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 3px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 14px 3px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 3px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 3px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 3px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 3px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 3px 14px no-repeat;
+}
+
 /* mezzatinta (puntini) usata sulle anteprime dei video */
 .halftone {
   background-image: radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1.4px);
@@ -163,6 +248,18 @@ html.in-phone-frame body::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .radar-sweep,
+  .radar-blip {
+    animation: none;
+  }
+  .radar-blip {
+    opacity: 0.8;
+  }
+  .pixel-cell {
+    animation: none;
+    background-color: var(--color-signal);
+    opacity: 0.6;
+  }
   .skeleton,
   .rise,
   .toast-in {

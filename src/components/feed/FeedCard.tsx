@@ -207,6 +207,7 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
 
       <footer className="flex items-center justify-between gap-2 pb-1 pl-4 pr-1">
         <p className="min-w-0 truncate font-mono text-[11px] font-bold uppercase tracking-wide">
+          <i aria-hidden="true" className="mr-1.5 inline-block size-2 rounded-full bg-card-ink align-[-0.5px]" />
           {item.source.name}
           <span className="font-medium opacity-70">
             {" · "}

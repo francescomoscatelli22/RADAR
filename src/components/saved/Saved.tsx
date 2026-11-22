@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PLATFORM_FORMAT, type Format } from "@/lib/feed";
 import { useRadar } from "@/lib/store";
 import Button from "@/components/ui/Button";
-import Icon from "@/components/ui/Icon";
+import EmptyState from "@/components/ui/EmptyState";
 import PageTitle from "@/components/ui/PageTitle";
 import FeedCard from "@/components/feed/FeedCard";
 import FormatFilter from "@/components/feed/FormatFilter";
@@ -20,16 +20,16 @@ export default function Saved() {
       <PageTitle eyebrow="Salvati" title="Da leggere" accent="Messi da parte per dopo." />
 
       {ready && saved.length === 0 ? (
-        <div className="mt-6 border-[3px] border-cream bg-surface p-6 text-center shadow-zine">
-          <Icon name="bookmark" size={40} className="mx-auto mb-3 text-signal" />
-          <h2 className="font-display text-2xl font-extrabold">Ancora niente qui</h2>
-          <p className="mx-auto mt-2 max-w-[30ch] font-accent text-xl italic text-cream-2">
-            Tocca il segnalibro su una card: la ritrovi qui, anche senza rete.
-          </p>
+        <EmptyState
+          className="mt-6"
+          label="0 salvati"
+          title="Ancora niente qui"
+          text="Tocca il segnalibro su una card: la ritrovi qui, anche senza rete."
+        >
           <Button href="/" className="mt-5">
             Vai ai segnali
           </Button>
-        </div>
+        </EmptyState>
       ) : (
         <>
           {saved.length > 0 && <FormatFilter value={format} onChange={setFormat} />}

@@ -47,8 +47,8 @@ export default function BottomNav() {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`relative flex h-16 flex-col items-center justify-center gap-1 font-display text-[13px] transition-colors duration-150 motion-reduce:transition-none ${
-                  active ? "bg-signal font-extrabold text-card-ink" : "font-semibold text-cream-2 active:bg-surface-2"
+                className={`relative flex h-16 flex-col items-center justify-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] transition-colors duration-150 motion-reduce:transition-none ${
+                  active ? "bg-signal text-card-ink" : "text-cream-2 active:bg-surface-2"
                 }`}
               >
                 <Icon name={t.icon} size={22} filled={active && t.icon === "bookmark"} strokeWidth={active ? 2.5 : 2} />

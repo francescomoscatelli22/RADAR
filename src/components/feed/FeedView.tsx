@@ -5,6 +5,8 @@ import { dayLabel, type Format } from "@/lib/feed";
 import { useNow } from "@/lib/clock";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import PixelBar from "@/components/ui/PixelBar";
+import Readout from "@/components/ui/Readout";
 import FeedCard, { FeedCardSkeleton } from "./FeedCard";
 import { useFeed } from "./useFeed";
 
@@ -71,12 +73,11 @@ function PullToRefresh({ onRefresh, refreshing, disabled }: { onRefresh: () => v
       style={refreshing ? { height: 44 } : { height: 0 }}
     >
       <span className={`flex items-center gap-2 pb-2 font-mono text-[11px] font-bold uppercase tracking-wide ${armed ? "text-signal" : ""}`}>
-        <Icon
-          ref={icon}
-          name="refresh"
-          size={20}
-          className={refreshing ? "animate-spin motion-reduce:animate-none" : ""}
-        />
+        {refreshing ? (
+          <PixelBar cells={10} className="w-24" />
+        ) : (
+          <Icon ref={icon} name="refresh" size={20} />
+        )}
         {refreshing ? "Aggiorno…" : armed ? "Lascia per aggiornare" : ""}
       </span>
     </div>
@@ -90,7 +91,7 @@ function DayDivider({ label }: { label: string }) {
       <span className="bg-cream px-2 py-1 font-mono text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-card-ink">
         {label}
       </span>
-      <span className="h-[3px] flex-1 bg-cream/15" />
+      <span className="ruler flex-1 text-cream/25" />
     </li>
   );
 }
@@ -139,7 +140,11 @@ export default function FeedView({ topics, sources, format, enabled = true, empt
   if (feed.status === "loading") {
     return (
       <div className="flex flex-col gap-5" role="status" aria-label="Carico i segnali">
-        {Array.from({ length: 4 }, (_, i) => (
+        <div className="flex items-center gap-3">
+          <Readout className="text-cream">Capto segnali…</Readout>
+          <PixelBar cells={12} className="w-32" />
+        </div>
+        {Array.from({ length: 3 }, (_, i) => (
           <FeedCardSkeleton key={i} />
         ))}
       </div>
@@ -148,9 +153,10 @@ export default function FeedView({ topics, sources, format, enabled = true, empt
 
   if (feed.status === "error") {
     return (
-      <div className="border-[3px] border-cream bg-surface p-6 text-center shadow-zine" role="alert">
+      <div className="hud-corners relative border-[3px] border-cream bg-surface p-6 text-center shadow-zine" role="alert">
         <Icon name="wifiOff" size={36} className="mx-auto mb-3 text-accent" />
-        <h2 className="font-display text-2xl font-extrabold">Segnale perso</h2>
+        <Readout className="text-accent">Nessun collegamento</Readout>
+        <h2 className="mt-3 font-display text-2xl font-extrabold">Segnale perso</h2>
         <p className="mx-auto mt-2 max-w-[28ch] font-accent text-xl italic text-cream-2">
           Non riesco a raggiungere Raidar. Controlla la connessione.
         </p>
@@ -210,7 +216,7 @@ export default function FeedView({ topics, sources, format, enabled = true, empt
       {feed.hasMore && (
         <div ref={sentinel} className="flex justify-center py-8">
           {feed.loadingMore ? (
-            <Icon name="radar" size={28} className="animate-spin text-signal motion-reduce:animate-none" />
+            <PixelBar cells={14} className="w-36" />
           ) : (
             <Button variant="ghost" onClick={loadMore}>
               Carica altri

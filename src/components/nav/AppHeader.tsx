@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
+import RadarMini from "@/components/ui/RadarMini";
 import Wordmark from "@/components/ui/Wordmark";
 
 /*
@@ -12,12 +13,11 @@ export default function AppHeader() {
       className="sticky top-0 z-30 border-b border-cream/15 bg-bg"
       style={{ paddingTop: "var(--safe-top)", viewTransitionName: "app-header" }}
     >
+      {/* scala graduata sul bordo basso (assoluta: non cambia l'altezza della testata) */}
+      <span aria-hidden="true" className="ruler absolute inset-x-0 bottom-0 text-cream/20" />
       <div className="mx-auto flex h-14 max-w-[640px] items-center justify-between px-4">
         <Link href="/" aria-label="Raidar, vai a Per te" className="flex items-center gap-2.5">
-          <span className="relative grid size-3 place-items-center" aria-hidden="true">
-            <span className="absolute size-3 animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
-            <span className="size-2.5 rounded-full bg-accent" />
-          </span>
+          <RadarMini size={24} className="text-signal" />
           <Wordmark className="text-lg" />
         </Link>
         <Link

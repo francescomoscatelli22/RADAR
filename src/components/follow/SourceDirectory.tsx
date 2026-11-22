@@ -7,6 +7,8 @@ import { toast } from "@/lib/toast";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import Icon, { type IconName } from "@/components/ui/Icon";
+import PixelBar from "@/components/ui/PixelBar";
+import Readout from "@/components/ui/Readout";
 
 const FORMAT_ICON: Record<Exclude<Format, "all">, IconName> = {
   video: "play",
@@ -90,11 +92,17 @@ export default function SourceDirectory() {
       </div>
 
       {!sources ? (
-        <ul className="mt-5 flex flex-col gap-3" role="status" aria-label="Carico le fonti">
-          {Array.from({ length: 8 }, (_, i) => (
-            <li key={i} className="skeleton h-16" />
-          ))}
-        </ul>
+        <div className="mt-5" role="status" aria-label="Carico le fonti">
+          <div className="mb-3 flex items-center gap-3">
+            <Readout>Leggo le fonti…</Readout>
+            <PixelBar cells={12} className="w-32" />
+          </div>
+          <ul className="flex flex-col gap-3" aria-hidden="true">
+            {Array.from({ length: 6 }, (_, i) => (
+              <li key={i} className="skeleton h-16" />
+            ))}
+          </ul>
+        </div>
       ) : visible.length === 0 ? (
         <p className="py-10 text-center font-accent text-xl italic text-cream-2">Nessuna fonte trovata.</p>
       ) : (
@@ -107,6 +115,11 @@ export default function SourceDirectory() {
                 key={s.ids[0]}
                 className="flex min-h-16 items-center gap-3 border-[3px] border-cream/30 bg-surface py-1 pl-4 pr-2"
               >
+                {/* puntino da radar: acceso (giallo) se la fonte è seguita */}
+                <i
+                  aria-hidden="true"
+                  className={`block size-2 shrink-0 rounded-full ${on ? "bg-signal shadow-[0_0_8px_var(--color-signal)]" : "bg-cream/20"}`}
+                />
                 <Icon name={FORMAT_ICON[fmt]} size={20} className="shrink-0 text-cream-2" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-base font-extrabold leading-tight">{s.name}</p>

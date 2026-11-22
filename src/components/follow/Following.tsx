@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { FORMAT_LABEL, type Format } from "@/lib/feed";
 import { useRadar } from "@/lib/store";
 import Button from "@/components/ui/Button";
-import Icon from "@/components/ui/Icon";
+import EmptyState from "@/components/ui/EmptyState";
 import PageTitle from "@/components/ui/PageTitle";
 import FeedView from "@/components/feed/FeedView";
 import FormatFilter from "@/components/feed/FormatFilter";
@@ -58,32 +58,28 @@ export default function Following() {
               sources={sourceIds}
               format={format}
               empty={
-                <div className="border-[3px] border-cream bg-surface p-6 text-center shadow-zine">
-                  <Icon name="eye" size={40} className="mx-auto mb-3 text-signal" />
-                  <h2 className="font-display text-2xl font-extrabold">
-                    {format === "all" ? "Niente di nuovo" : `Nessun ${FORMAT_LABEL[format].toLowerCase()}`}
-                  </h2>
-                  <p className="mx-auto mt-2 max-w-[30ch] font-accent text-xl italic text-cream-2">
-                    Le fonti che segui non hanno pubblicato niente di recente.
-                  </p>
+                <EmptyState
+                  label="0 novità"
+                  title={format === "all" ? "Niente di nuovo" : `Nessun ${FORMAT_LABEL[format].toLowerCase()}`}
+                  text="Le fonti che segui non hanno pubblicato niente di recente."
+                >
                   <Button className="mt-5" onClick={() => setChosen("sources")}>
                     Scopri altre fonti
                   </Button>
-                </div>
+                </EmptyState>
               }
             />
             )}
             {ready && sourceIds.length === 0 && (
-              <div className="border-[3px] border-cream bg-surface p-6 text-center shadow-zine">
-                <Icon name="eye" size={40} className="mx-auto mb-3 text-signal" />
-                <h2 className="font-display text-2xl font-extrabold">Non segui ancora nessuno</h2>
-                <p className="mx-auto mt-2 max-w-[30ch] font-accent text-xl italic text-cream-2">
-                  Scegli le fonti di cui ti fidi: qui trovi solo le loro novità.
-                </p>
+              <EmptyState
+                label="0 fonti"
+                title="Non segui ancora nessuno"
+                text="Scegli le fonti di cui ti fidi: qui trovi solo le loro novità."
+              >
                 <Button className="mt-5" onClick={() => setChosen("sources")}>
                   Scegli le fonti
                 </Button>
-              </div>
+              </EmptyState>
             )}
           </>
         )}

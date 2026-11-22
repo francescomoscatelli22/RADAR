@@ -10,6 +10,7 @@ import { useRadar } from "@/lib/store";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import BrandIcon from "@/components/ui/BrandIcon";
+import CodeRain from "@/components/splash/CodeRain";
 
 type Mode = "login" | "signup";
 
@@ -143,6 +144,20 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col overflow-hidden px-4"
       style={{ paddingTop: "calc(var(--safe-top) + 12px)", paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
     >
+      {/* codice che scorre piano sullo sfondo, lo stesso dell'intro (ferma con "Riduci movimento") */}
+      {!v.reduce && (
+        <div aria-hidden="true" className="splash-dotlayer pointer-events-none" style={{ containerType: "size" }}>
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              ["--u" as string]: "min(calc(100cqw / 390), calc(100cqh / 844))",
+            }}
+          >
+            <CodeRain />
+          </div>
+        </div>
+      )}
       <RadarBackdrop still={Boolean(v.reduce)} />
 
       {/* tre spazi elastici uguali: titolo, modulo e piede si dividono l'altezza della pagina */}
@@ -157,6 +172,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity }}
           />
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{c.eyebrow}</span>
+          <span aria-hidden="true" className="ruler w-20 text-cream-2/50" />
         </motion.div>
 
         <h1 aria-label={c.title} className="mt-2 font-title text-[clamp(34px,11.5vw,48px)] font-black leading-[1.02] tracking-tight">
@@ -209,7 +225,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           initial={v.reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9, rotate: -2 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 320, damping: 22 }}
-          className="border-[3px] border-cream bg-surface p-6 shadow-zine"
+          className="hud-corners relative border-[3px] border-cream bg-surface p-6 shadow-zine"
           role="status"
         >
           <Icon name="sparkle" size={32} className="mb-3 text-signal" />
@@ -311,7 +327,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             variants={v.item}
             className="my-5 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2"
           >
-            <span className="h-px flex-1 bg-cream/25" /> oppure <span className="h-px flex-1 bg-cream/25" />
+            <span className="ruler flex-1 text-cream/25" /> oppure <span className="ruler flex-1 text-cream/25" />
           </motion.div>
 
           <div className="flex flex-col gap-3">

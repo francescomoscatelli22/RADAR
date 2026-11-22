@@ -8,6 +8,8 @@ import { radar, useRadar } from "@/lib/store";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import Icon from "@/components/ui/Icon";
+import PixelBar from "@/components/ui/PixelBar";
+import Readout from "@/components/ui/Readout";
 import Wordmark from "@/components/ui/Wordmark";
 
 /*
@@ -151,17 +153,27 @@ export default function TopicPicker() {
         )}
 
         {!failed && !nodes && (
-          <div className="flex flex-wrap gap-2" role="status" aria-label="Carico gli argomenti">
-            {Array.from({ length: 16 }, (_, i) => (
-              <div key={i} className="skeleton h-11 rounded-full" style={{ width: 70 + ((i * 37) % 70) }} />
-            ))}
+          <div role="status" aria-label="Carico gli argomenti">
+            <div className="mb-4 flex items-center gap-3">
+              <Readout>Carico gli argomenti…</Readout>
+              <PixelBar cells={12} className="w-32" />
+            </div>
+            <div className="flex flex-wrap gap-2" aria-hidden="true">
+              {Array.from({ length: 16 }, (_, i) => (
+                <div key={i} className="skeleton h-11 rounded-full" style={{ width: 70 + ((i * 37) % 70) }} />
+              ))}
+            </div>
           </div>
         )}
 
         {nodes && root && (
           <>
             <section aria-label="Profili di partenza">
-              <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-cream-2">Parti da un profilo</p>
+              <p className="mb-2 flex items-center gap-2 text-cream-2">
+                <i aria-hidden="true" className="block size-2 bg-signal" />
+                <Readout>Parti da un profilo</Readout>
+                <span aria-hidden="true" className="ruler w-16 text-cream-2/40" />
+              </p>
               <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
                 {PRESETS.map((p) => (
                   <button
@@ -247,8 +259,7 @@ export default function TopicPicker() {
       <div
         className="fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-cream bg-bg px-4 pt-3"
         style={{ paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
-      >
-        <div className="mx-auto flex max-w-[640px] items-center gap-3">
+      >        <div className="mx-auto flex max-w-[640px] items-center gap-3">
           <p className="min-w-0 flex-1 font-mono text-xs font-bold uppercase leading-tight tracking-wide" aria-live="polite">
             {count === 0 ? "Scegline almeno uno" : `${count} ${count === 1 ? "scelto" : "scelti"}`}
           </p>

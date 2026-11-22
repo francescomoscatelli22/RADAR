@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import PageTitle from "@/components/ui/PageTitle";
+import Readout from "@/components/ui/Readout";
 
 // l'app è già installata sulla Home? (sul server si presume di sì: il suggerimento compare solo dopo il controllo)
 function useStandalone() {
@@ -22,7 +23,11 @@ function useStandalone() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-6 border-[3px] border-cream bg-surface p-5 shadow-zine-sm">
-      <h2 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{title}</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-accent">
+        <i aria-hidden="true" className="block size-2 bg-signal" />
+        <Readout>{title}</Readout>
+        <span aria-hidden="true" className="ruler flex-1 text-cream-2/30" />
+      </h2>
       {children}
     </section>
   );
