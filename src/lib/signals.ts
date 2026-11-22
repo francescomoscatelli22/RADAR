@@ -17,4 +17,5 @@ export type Signal = {
 
 export type SignalsResponse = {
   items: Signal[]; // gli ultimi contenuti veri di tutti i formati, dal più recente (max 2 per formato)
+  pending?: number; // titoli non ancora tradotti: l'intro richiede l'elenco dopo qualche secondo
 };

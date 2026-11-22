@@ -1,5 +1,9 @@
+import { after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import type { Signal, SignalKind, SignalsResponse } from "@/lib/signals";
+import type { FeedItem, Platform } from "@/lib/feed";
+import { isLang } from "@/lib/languages";
+import { attachTranslations } from "@/lib/server/translate";
 
 /*
   Dati VERI per l'intro: gli ultimi contenuti raccolti da Radar per ogni formato (le schede sul radar).
@@ -9,32 +13,56 @@ import type { Signal, SignalKind, SignalsResponse } from "@/lib/signals";
 */
 
 type Row = {
+  id: string;
+  platform: Platform;
+  summary: string;
+  lang: string | null;
   title: string;
   published_at: string;
   meta: { points?: number; comments?: number } | null;
   sources: { name: string } | { name: string }[] | null;
 };
 
-const COLUMNS = "title, published_at, meta, sources(name)";
+const COLUMNS = "id, platform, summary, lang, title, published_at, meta, sources(name)";
 
 // "ComfyUI (release)" → "ComfyUI"; "Hacker News: generative AI" → "Hacker News"
 function cleanSource(name: string) {
   return name.replace(/\s*\(release\)\s*$/i, "").replace(/^Hacker News:.*$/i, "Hacker News");
 }
 
-function toSignal(kind: SignalKind, row: Row): Signal {
+// serve a riusare il traduttore del feed (stesse traduzioni salvate, tradotte una volta sola)
+function toStub(row: Row): FeedItem {
+  return {
+    id: row.id,
+    platform: row.platform,
+    title: row.title,
+    url: "",
+    publishedAt: row.published_at,
+    summary: row.summary,
+    image: null,
+    topics: [],
+    lang: row.lang,
+    source: { id: "", name: "" },
+    meta: {},
+  };
+}
+
+function toSignal(kind: SignalKind, row: Row, stub: FeedItem): Signal {
   const src = Array.isArray(row.sources) ? row.sources[0] : row.sources;
   const ageMinutes = Math.max(0, Math.round((Date.now() - new Date(row.published_at).getTime()) / 60000));
   return {
     kind,
-    title: row.title,
+    title: stub.tr?.title || row.title,
     source: cleanSource(src?.name ?? ""),
     ageMinutes,
     ...(kind === "thread" ? { points: row.meta?.points ?? 0, comments: row.meta?.comments ?? 0 } : {}),
   };
 }
 
-export async function GET() {
+// come il feed: risposta entro ~3 secondi, le traduzioni ancora in corso finiscono in background
+export const maxDuration = 30;
+
+export async function GET(request: Request) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
@@ -80,14 +108,25 @@ export async function GET() {
   ].sort((a, b) => new Date(b.row.published_at).getTime() - new Date(a.row.published_at).getTime());
 
   const perKind: Partial<Record<SignalKind, number>> = {};
-  const items: Signal[] = [];
+  const picked: { kind: SignalKind; row: Row; stub: FeedItem }[] = [];
   for (const { kind, row } of pool) {
     if ((perKind[kind] ?? 0) >= 2) continue;
     perKind[kind] = (perKind[kind] ?? 0) + 1;
-    items.push(toSignal(kind, row));
-    if (items.length === 10) break;
+    picked.push({ kind, row, stub: toStub(row) });
+    if (picked.length === 10) break;
   }
 
-  const body: SignalsResponse = { items };
+  // lingua scelta dall'utente: i titoli scritti in un'altra lingua arrivano tradotti
+  const lang = new URL(request.url).searchParams.get("lang");
+  let pending = 0;
+  if (isLang(lang)) {
+    const stubs = picked.map((p) => p.stub);
+    const { done } = await attachTranslations(db, stubs, lang, 2500);
+    after(() => done);
+    pending = stubs.filter((i) => i.lang && i.lang !== lang && !i.tr).length;
+  }
+
+  const items: Signal[] = picked.map((p) => toSignal(p.kind, p.row, p.stub));
+  const body: SignalsResponse = { items, ...(pending ? { pending } : {}) };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }

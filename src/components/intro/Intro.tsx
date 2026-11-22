@@ -362,22 +362,32 @@ export default function Intro({ onReveal, onDone }: { onReveal: () => void; onDo
   }, []);
 
   // legge dal database gli ultimi contenuti veri (le schede sul radar)
+  // I titoli arrivano nella lingua scelta; se il traduttore non ha fatto in tempo (`pending`) si richiede
+  // l'elenco dopo qualche secondo (fino a 3 volte), come fa il feed. Se cambia la lingua si rilegge.
   useEffect(() => {
     const request = new AbortController();
-    fetch("/api/signals", { signal: request.signal, cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("risposta non valida"))))
-      .then((data: Partial<SignalsResponse>) => {
-        const items: Signal[] = Array.isArray(data.items) ? data.items : [];
-        radarData.current = { state: "ok", pool: interleave(items) };
-        version.set(version.get() + 1);
-      })
-      .catch(() => {
-        if (request.signal.aborted) return;
-        radarData.current = { state: "error", pool: [] };
-        version.set(version.get() + 1);
-      });
-    return () => request.abort();
-  }, [version]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = (attempt: number) => {
+      fetch(`/api/signals?lang=${encodeURIComponent(lang)}`, { signal: request.signal, cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error("risposta non valida"))))
+        .then((data: Partial<SignalsResponse>) => {
+          const items: Signal[] = Array.isArray(data.items) ? data.items : [];
+          radarData.current = { state: "ok", pool: interleave(items) };
+          version.set(version.get() + 1);
+          if (data.pending && attempt < 3) timer = setTimeout(() => load(attempt + 1), 3000);
+        })
+        .catch(() => {
+          if (request.signal.aborted) return;
+          radarData.current = { state: "error", pool: [] };
+          version.set(version.get() + 1);
+        });
+    };
+    load(0);
+    return () => {
+      request.abort();
+      clearTimeout(timer);
+    };
+  }, [version, lang]);
 
   // orologio libero: avanza sempre, anche quando time aspetta il tocco. Con "Riduci movimento" resta fermo.
   // Da qui si ricava anche l'orologio della lancetta (`sweep`): uguale a `time` finché dura il caricamento,
