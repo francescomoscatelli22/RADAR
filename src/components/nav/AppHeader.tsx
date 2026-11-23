@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
-import RadarMini from "@/components/ui/RadarMini";
+import RadarLogo from "@/components/ui/RadarLogo";
 import Wordmark from "@/components/ui/Wordmark";
 
 /*
-  Testata fissa: logo RAIDAR con il puntino "live" e il collegamento al profilo.
+  Testata fissa: logo RAIDAR (radar della schermata iniziale) e il collegamento al profilo.
   Altezza fissa 56 px (+ margine di sicurezza dell'iPhone): le barre dei filtri si appoggiano sotto.
 */
 export default function AppHeader() {
@@ -17,7 +17,7 @@ export default function AppHeader() {
       <span aria-hidden="true" className="ruler absolute inset-x-0 bottom-0 text-cream/20" />
       <div className="mx-auto flex h-14 max-w-[640px] items-center justify-between px-4">
         <Link href="/" aria-label="Raidar, vai a Per te" className="flex items-center gap-2.5">
-          <RadarMini size={24} className="text-signal" />
+          <RadarLogo size={30} />
           <Wordmark className="text-lg" />
         </Link>
         <Link
