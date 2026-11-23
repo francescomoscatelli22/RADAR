@@ -4,7 +4,7 @@
 export const u = (n: number) => `calc(var(--u) * ${n})`;
 
 export const SWEEP_START = 0.3; // secondi: quando parte la lancetta
-export const SWEEP_PERIOD = 1.6; // secondi per un giro
+export const SWEEP_PERIOD = 5; // secondi per un giro (lenta, come nell'intro)
 export const ARM_ANGLE = -45; // la lancetta a riposo punta in alto a destra
 export const CLUSTER_CENTER = { x: 195, y: 300 }; // centro del radar nell'artboard
 

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type AnimationEvent, type CSSProperties }
 import SignalCard from "./SignalCard";
 import { useOpeningCategories } from "./news";
 import CodeRain from "./CodeRain";
+import Wordmark from "@/components/ui/Wordmark";
 import { ARM_ANGLE, passDelay, u } from "./geometry";
 import "./splash.css";
 
@@ -39,23 +40,39 @@ const BLIPS = [
   return { ...b, x, y, delay: passDelay(x - C, y - C) };
 });
 
-// scia dietro la lancetta: 4 spicchi sempre più trasparenti
-const TRAIL = [0.22, 0.16, 0.1, 0.05].map((opacity, k) => {
-  const R = 138;
-  const point = (deg: number) => {
-    const rad = (deg * Math.PI) / 180;
-    return `${(C + R * Math.cos(rad)).toFixed(1)} ${(C + R * Math.sin(rad)).toFixed(1)}`;
-  };
-  const from = ARM_ANGLE - 9 * (k + 1);
-  const to = ARM_ANGLE - 9 * k;
-  return { opacity, d: `M${C} ${C} L${point(from)} A${R} ${R} 0 0 1 ${point(to)} Z` };
+// raggio dello schermo radar (il bordo con la scala dei gradi)
+const R = 138.5;
+const polar = (r: number, deg: number) => {
+  const rad = (deg * Math.PI) / 180;
+  return { x: +(C + r * Math.cos(rad)).toFixed(2), y: +(C + r * Math.sin(rad)).toFixed(2) };
+};
+
+// scia dietro la lancetta: 24 spicchi da 4°, sempre più trasparenti (lunga e morbida, come nell'intro)
+const TRAIL = Array.from({ length: 24 }, (_, k) => {
+  const opacity = 0.34 * Math.pow(1 - k / 24, 2.2);
+  const a = polar(R, ARM_ANGLE - 4 * (k + 1));
+  const b = polar(R, ARM_ANGLE - 4 * k);
+  return { opacity, d: `M${C} ${C} L${a.x} ${a.y} A${R} ${R} 0 0 1 ${b.x} ${b.y} Z` };
 });
 
+// tacche sul bordo: una ogni 5°, lunghe e gialle ogni 30°, medie ogni 10° (angoli misurati da ore 12, come in un vero radar)
+const TICKS = Array.from({ length: 72 }, (_, k) => {
+  const deg = k * 5;
+  const len = deg % 30 === 0 ? 13 : deg % 10 === 0 ? 8 : 4;
+  const a = polar(R, deg - 90);
+  const b = polar(R - len, deg - 90);
+  return { k, major: deg % 30 === 0, x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+});
 
-// ---------- titolo ----------
-// RAIDAR = RADAR + AI: le lettere "AI" (posizioni 1 e 2) hanno un colore diverso
-const WORD = "RAIDAR".split("");
-const AI_LETTERS = new Set([1, 2]);
+// numeri dei gradi fuori dal bordo: N, 030, 060…
+const DEGREES = Array.from({ length: 12 }, (_, k) => {
+  const deg = k * 30;
+  const p = polar(R + 14, deg - 90);
+  return { deg, x: p.x, y: p.y, text: deg === 0 ? "N" : String(deg).padStart(3, "0") };
+});
+
+// tacche sugli assi del mirino, una ogni 17 unità
+const AXIS = Array.from({ length: 15 }, (_, k) => (k - 7) * 17).filter((d) => d !== 0);
 
 // ---------- frasi che ruotano ogni 3 secondi, ognuna in un punto diverso ----------
 const PHRASES = [
@@ -256,19 +273,35 @@ export default function Splash({
               viewBox="0 0 300 300"
               aria-hidden="true"
               focusable="false"
-              style={{ left: u(60), top: u(171), width: u(270), height: u(270) }}
+              style={{ left: u(60), top: u(211), width: u(270), height: u(270) }}
             >
-              <circle cx={C + 4} cy={C + 4} r={140} fill="var(--color-cream)" className="splash-shadow" />
-              <circle cx={C} cy={C} r={138.5} fill="var(--color-surface)" />
-              <circle cx={C} cy={C} r={46.5} fill="var(--color-surface-2)" />
-              {/* mirini */}
-              <g stroke="var(--color-cream)" strokeWidth="1.5" opacity="0.22">
-                <line x1="10" y1={C} x2="290" y2={C} />
-                <line x1={C} y1="10" x2={C} y2="290" />
+              <defs>
+                <radialGradient id="splash-scope-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="var(--color-card-article)" stopOpacity="0.1" />
+                  <stop offset="70%" stopColor="var(--color-card-article)" stopOpacity="0.03" />
+                  <stop offset="100%" stopColor="var(--color-card-article)" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              {/* piastra e disco: schermo scuro con un velo di luce al centro */}
+              <circle cx={C} cy={C} r={R + 7.5} fill="rgba(255,253,245,0.03)" className="splash-shadow" />
+              <circle cx={C} cy={C} r={R} fill="#0d0d0d" />
+              <circle cx={C} cy={C} r={R} fill="url(#splash-scope-glow)" />
+              {/* mirino con le tacche */}
+              <g stroke="var(--color-cream)" strokeWidth="1" opacity="0.22">
+                <line x1={C - R} y1={C} x2={C + R} y2={C} />
+                <line x1={C} y1={C - R} x2={C} y2={C + R} />
               </g>
-              {/* anelli che si disegnano, dal centro verso l'esterno */}
-              <g fill="none" stroke="var(--color-cream)" strokeWidth="3">
-                {[46.5, 92.5, 138.5].map((r, i) => (
+              <g stroke="var(--color-cream)" strokeWidth="1" opacity="0.4">
+                {AXIS.map((d) => (
+                  <g key={d}>
+                    <line x1={C + d} y1={C - 3} x2={C + d} y2={C + 3} />
+                    <line x1={C - 3} y1={C + d} x2={C + 3} y2={C + d} />
+                  </g>
+                ))}
+              </g>
+              {/* anelli di distanza, sottili, che si disegnano dal centro verso l'esterno */}
+              <g fill="none" stroke="var(--color-cream)" strokeWidth="1" opacity="0.22">
+                {[R / 4, R / 2, (R * 3) / 4].map((r, i) => (
                   <circle
                     key={r}
                     className="splash-ring"
@@ -281,7 +314,44 @@ export default function Splash({
                   />
                 ))}
               </g>
-              {/* lancetta + scia: ruotano insieme */}
+              {/* bordo e scala dei gradi */}
+              <circle cx={C} cy={C} r={R} fill="none" stroke="var(--color-cream)" strokeOpacity="0.6" strokeWidth="2" />
+              <circle cx={C} cy={C} r={R + 7.5} fill="none" stroke="var(--color-cream)" strokeOpacity="0.18" strokeWidth="1" />
+              <g strokeLinecap="round">
+                {TICKS.map((t) => (
+                  <line
+                    key={t.k}
+                    x1={t.x1}
+                    y1={t.y1}
+                    x2={t.x2}
+                    y2={t.y2}
+                    stroke={t.major ? "var(--color-card-article)" : "var(--color-cream)"}
+                    strokeOpacity={t.major ? 0.9 : 0.45}
+                    strokeWidth={t.major ? 2 : 1}
+                  />
+                ))}
+              </g>
+              <g
+                fontFamily="var(--font-martian), ui-monospace, monospace"
+                fontWeight={700}
+                fontSize={8}
+                letterSpacing="0.06em"
+                textAnchor="middle"
+                dominantBaseline="central"
+              >
+                {DEGREES.map((d) => (
+                  <text
+                    key={d.deg}
+                    x={d.x}
+                    y={d.y}
+                    fill={d.deg === 0 ? "var(--color-card-article)" : "var(--color-cream)"}
+                    fillOpacity={d.deg === 0 ? 1 : 0.6}
+                  >
+                    {d.text}
+                  </text>
+                ))}
+              </g>
+              {/* lancetta + scia morbida: ruotano insieme */}
               <g className="splash-sweep">
                 {TRAIL.map((t, i) => (
                   <path key={i} d={t.d} fill="var(--color-card-article)" opacity={t.opacity} />
@@ -289,96 +359,74 @@ export default function Splash({
                 <line
                   x1={C}
                   y1={C}
-                  x2="249"
-                  y2="51"
+                  x2="247.9"
+                  y2="52.1"
                   stroke="var(--color-card-article)"
-                  strokeWidth="9"
+                  strokeOpacity="0.28"
+                  strokeWidth="7"
                   strokeLinecap="round"
                 />
+                <line x1={C} y1={C} x2="247.9" y2="52.1" stroke="var(--color-card-article)" strokeWidth="2.2" strokeLinecap="round" />
               </g>
               {/* puntini in movimento: ogni gruppo ruota attorno al centro, il "ping" si muove con lui */}
-              {BLIPS.map((b, i) => (
-                <g
-                  key={i}
-                  className="splash-orbit"
-                  style={{
-                    animationDuration: `${b.period}s`,
-                    animationDirection: b.dir < 0 ? "reverse" : "normal",
-                  }}
-                >
-                  {b.ping && (
-                    <circle
-                      className="splash-ping"
-                      cx={b.x}
-                      cy={b.y}
-                      r={19}
-                      fill="none"
-                      stroke={tints[i]?.color ?? "var(--color-accent)"}
-                      strokeWidth="2.5"
-                      style={{ animationDelay: `${b.delay}s`, animationDuration: `${b.pingDur}s` }}
-                    />
-                  )}
-                  <circle
-                    className="splash-blip"
-                    cx={b.x}
-                    cy={b.y}
-                    r={8}
-                    fill={tints[i]?.color ?? "var(--color-accent)"}
-                    stroke="var(--color-cream)"
-                    strokeWidth="2.5"
-                    style={{ animationDelay: `${b.delay}s` }}
-                  />
-                  {/* a ogni nuova card, il pallino scelto lancia un anello del colore della card */}
-                  {tints[i] && (
-                    <circle
-                      key={tints[i].n}
-                      className="splash-flash"
-                      cx={b.x}
-                      cy={b.y}
-                      r={9}
-                      fill="none"
-                      stroke={tints[i].color}
-                      strokeWidth="4"
-                    />
-                  )}
-                </g>
-              ))}
-              {/* il puntino al centro resta fermo, ma pulsa */}
-              <circle
-                className="splash-core"
-                cx={C}
-                cy={C}
-                r={9}
-                fill="var(--color-accent)"
-                stroke="var(--color-cream)"
-                strokeWidth="2.5"
-              />
+              {BLIPS.map((b, i) => {
+                const color = tints[i]?.color ?? "var(--color-accent)";
+                return (
+                  <g
+                    key={i}
+                    className="splash-orbit"
+                    style={{
+                      animationDuration: `${b.period}s`,
+                      animationDirection: b.dir < 0 ? "reverse" : "normal",
+                    }}
+                  >
+                    {b.ping && (
+                      <circle
+                        className="splash-ping"
+                        cx={b.x}
+                        cy={b.y}
+                        r={19}
+                        fill="none"
+                        stroke={color}
+                        strokeWidth="2"
+                        style={{ animationDelay: `${b.delay}s`, animationDuration: `${b.pingDur}s` }}
+                      />
+                    )}
+                    {/* alone luminoso + puntino: acceso, come il fosforo di un vero radar */}
+                    <circle className="splash-blip" cx={b.x} cy={b.y} r={11} fill={color} opacity={0.22} style={{ animationDelay: `${b.delay}s` }} />
+                    <circle className="splash-blip" cx={b.x} cy={b.y} r={6} fill={color} style={{ animationDelay: `${b.delay}s` }} />
+                    {/* a ogni nuova card, il pallino scelto lancia un anello del colore della card */}
+                    {tints[i] && (
+                      <circle
+                        key={tints[i].n}
+                        className="splash-flash"
+                        cx={b.x}
+                        cy={b.y}
+                        r={9}
+                        fill="none"
+                        stroke={tints[i].color}
+                        strokeWidth="3.5"
+                      />
+                    )}
+                  </g>
+                );
+              })}
+              {/* il centro: un puntino giallo che pulsa */}
+              <circle className="splash-core" cx={C} cy={C} r={8} fill="var(--color-card-article)" opacity={0.25} />
+              <circle className="splash-core" cx={C} cy={C} r={4.5} fill="var(--color-card-article)" />
             </svg>
-
           </div>
 
           {/* ---------- una sola card in evidenza, che cambia ogni 3,5 secondi ---------- */}
           <SignalCard onShow={tintBlip} />
 
-          {/* ---------- titolo, con l'adesivo LIVE attaccato sopra ----------
-              LIVE sta DENTRO il blocco che oscilla: si muove con lui e Safari li disegna insieme.
-              Quando era un elemento separato sopra il blocco in movimento, su iPhone usciva sfocato. */}
-          <div className="splash-titlewrap">
-            <div className="splash-title" aria-hidden="true">
-              {WORD.map((ch, i) => (
-                <span
-                  key={i}
-                  className={AI_LETTERS.has(i) ? "splash-title-ai" : undefined}
-                  style={{ animationDelay: `${0.8 + i * 0.07}s, ${2.6 + i * 0.12}s` }}
-                >
-                  {ch}
-                </span>
-              ))}
-            </div>
-            <span className="splash-live" style={{ "--rot": "-3.5deg", "--delay": "0.50s" } as CSSProperties}>
-              <i /> LIVE
-            </span>
+          {/* ---------- nome e sottotitolo: gli stessi dell'intro, nello stesso punto ---------- */}
+          <div className="splash-name" aria-hidden="true">
+            <Wordmark />
           </div>
+          <p className="splash-sub">
+            Il meglio dell&apos;<span>AI</span>, in un posto solo.
+          </p>
 
           {/* ---------- frase che ruota (spenta per ora: vedi SHOW_PHRASES) ---------- */}
           {SHOW_PHRASES && (

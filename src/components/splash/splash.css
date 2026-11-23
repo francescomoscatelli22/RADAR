@@ -43,7 +43,7 @@
   (artboard centrato nello schermo: y = metà schermo + scarto dal centro dell'artboard).
 */
 .splash-hole {
-  --splash-cy: calc(50% + (var(--safe-top-clear) - var(--safe-bottom)) / 2 - var(--u) * 116); /* radar grande: centro a y=306 su 844 */
+  --splash-cy: calc(50% + (var(--safe-top-clear) - var(--safe-bottom)) / 2 - var(--u) * 76); /* radar grande: centro a y=346 su 844 */
   position: absolute;
   inset: 0;
   background: radial-gradient(
@@ -54,7 +54,7 @@
 }
 
 .splash:not([data-stage="intro"]) .splash-hole {
-  --splash-cy: calc(50% + (var(--safe-top-clear) - var(--safe-bottom)) / 2 - var(--u) * 160); /* radar piccolo: centro a y=262, a metà tra titolo e pulsanti */
+  --splash-cy: calc(50% + (var(--safe-top-clear) - var(--safe-bottom)) / 2 - var(--u) * 142); /* radar piccolo: centro a y=280, a metà tra sottotitolo e pulsanti */
 }
 
 .splash-content {
@@ -183,7 +183,7 @@
 
 .splash-dotlayer-wave {
   --splash-wave: 0px;
-  --splash-wave-cy: calc(50% - var(--u) * 116); /* stesso centro del radar */
+  --splash-wave-cy: calc(50% - var(--u) * 76); /* stesso centro del radar */
   -webkit-mask-image: radial-gradient(
     circle at 50% var(--splash-wave-cy),
     transparent calc(var(--splash-wave) - var(--u) * 110),
@@ -200,7 +200,7 @@
 }
 
 .splash:not([data-stage="intro"]) .splash-dotlayer-wave {
-  --splash-wave-cy: calc(50% - var(--u) * 160);
+  --splash-wave-cy: calc(50% - var(--u) * 142);
 }
 
 @keyframes sp-wave {
@@ -228,16 +228,16 @@
   outline-offset: -8px;
 }
 
-/* ---------- Radar: nel menu si rimpicciolisce e sale (centro a y=306 → y=210) ---------- */
+/* ---------- Radar: nel menu si rimpicciolisce e sale (centro a y=346 → y=280) ---------- */
 .splash-cluster {
   position: absolute;
   inset: 0;
-  transform-origin: calc(var(--u) * 195) calc(var(--u) * 306);
+  transform-origin: calc(var(--u) * 195) calc(var(--u) * 346);
   transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
 .splash:not([data-stage="intro"]) .splash-cluster {
-  transform: translateY(calc(var(--u) * -44)) scale(0.62);
+  transform: translateY(calc(var(--u) * -66)) scale(0.55);
 }
 
 .splash-radar {
@@ -265,7 +265,7 @@
   transform-origin: 150px 150px;
   animation:
     sp-fade-in 0.3s 0.2s ease-out backwards,
-    sp-spin 1.6s 0.3s linear infinite;
+    sp-spin 5s 0.3s linear infinite; /* lenta, come nell'intro: un giro ogni 5 secondi */
 }
 
 @keyframes sp-fade-in {
@@ -672,120 +672,37 @@
   background: var(--color-card-ink);
 }
 
-/* ---------- Titolo: in alto, in Unbounded ---------- */
-/* il contenitore porta posizione e oscillazione; dentro: il blocco RADAR e l'adesivo LIVE */
-.splash-titlewrap {
+/* ---------- Nome e sottotitolo: come nell'intro (stesso punto, stessa misura) ---------- */
+.splash-name {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--u) * 62);
-  width: max-content;
-  margin-inline: auto; /* blocco centrato sull'artboard */
-  transform: rotate(-1.5deg);
+  top: calc(var(--u) * 82);
+  text-align: center;
+  color: var(--color-cream);
+  font-size: calc(var(--u) * 68);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  animation: sp-fade-up 0.6s 0.2s ease-out backwards;
 }
 
-/* LIVE sull'angolo in alto a destra del blocco (la rotazione si somma a quella del blocco) */
-.splash-titlewrap > .splash-live {
-  left: calc(100% + var(--u) * 4);
-  top: calc(var(--u) * 4);
-}
-
-.splash-title {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  overflow: hidden; /* le lettere salgono da sotto una "finestra" */
-  padding: calc(var(--u) * 7) calc(var(--u) * 18);
-  /* stesso stile del resto dell'app: blocco pieno, bordo spesso, ombra dura */
-  background: var(--color-card-article);
-  border: calc(var(--u) * 3) solid var(--color-cream);
-  box-shadow: calc(var(--u) * 4) calc(var(--u) * 4) 0 var(--color-cream);
-  color: var(--color-card-ink);
-  font-family: var(--font-unbounded), var(--font-bricolage), system-ui, sans-serif;
-  font-weight: 900;
-  font-size: calc(var(--u) * 54);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-/* il blocco "respira": oscilla piano e ogni tanto lo attraversa un lampo di luce */
-.splash-titlewrap {
-  animation: sp-title-sway 4.2s 1.6s ease-in-out infinite alternate;
-}
-
-.splash-title::after {
-  content: "";
+.splash-sub {
   position: absolute;
-  top: 0;
-  bottom: 0;
   left: 0;
-  width: 34%;
-  pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.6), transparent);
-  transform: translateX(-160%) skewX(-18deg);
-  animation: sp-shine 3.6s 2.4s ease-in-out infinite;
+  right: 0;
+  top: calc(var(--u) * 160);
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-instrument), Georgia, serif;
+  font-style: italic;
+  font-size: calc(var(--u) * 25);
+  line-height: 1.1;
+  color: var(--color-cream);
+  animation: sp-fade-up 0.6s 0.45s ease-out backwards;
 }
 
-@keyframes sp-title-sway {
-  from {
-    transform: rotate(-1.5deg);
-  }
-  to {
-    transform: rotate(-0.2deg) translateY(calc(var(--u) * -2));
-  }
-}
-
-@keyframes sp-shine {
-  0% {
-    transform: translateX(-160%) skewX(-18deg);
-  }
-  45%,
-  100% {
-    transform: translateX(420%) skewX(-18deg);
-  }
-}
-
-/* "AI" di RAIDAR: corallo, perché il blocco del titolo è giallo */
-.splash-title .splash-title-ai {
-  color: var(--color-coral);
-}
-
-/* le lettere salgono una alla volta; poi, a onda, ognuna fa un saltello e un piccolo inchino, a ripetizione */
-.splash-title span {
-  display: inline-block;
-  animation:
-    sp-rise 0.55s cubic-bezier(0.2, 0.9, 0.2, 1) backwards,
-    sp-hop 3.6s var(--hop, 2.6s) cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
-}
-
-@keyframes sp-rise {
-  from {
-    transform: translateY(110%);
-  }
-}
-
-@keyframes sp-hop {
-  0% {
-    transform: translateY(0) rotate(0) scale(1);
-  }
-  9% {
-    transform: translateY(calc(var(--u) * -5)) rotate(-7deg) scale(1.14);
-  }
-  18%,
-  100% {
-    transform: translateY(0) rotate(0) scale(1);
-  }
-}
-
-/* LIVE: il pallino lampeggia come una spia accesa */
-.splash-live i {
-  animation: sp-blink 1.2s ease-in-out infinite;
-}
-
-@keyframes sp-blink {
-  50% {
-    opacity: 0.15;
-  }
+.splash-sub span {
+  color: var(--color-card-article);
 }
 
 /* il pallino del radar che prende il colore della card: un anello colorato si allarga e svanisce */
