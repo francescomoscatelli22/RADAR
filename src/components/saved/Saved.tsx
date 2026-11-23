@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PLATFORM_FORMAT, type Format } from "@/lib/feed";
-import { useRadar } from "@/lib/store";
+import { useRadar, useT } from "@/lib/store";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import PageTitle from "@/components/ui/PageTitle";
@@ -12,22 +12,23 @@ import FormatFilter from "@/components/feed/FormatFilter";
 /** La scheda "Salvati": le copie (titolo, anteprima, link) dei contenuti messi da parte. Si rileggono anche offline. */
 export default function Saved() {
   const { ready, saved } = useRadar();
+  const t = useT().saved;
   const [format, setFormat] = useState<Format>("all");
   const shown = format === "all" ? saved : saved.filter((i) => PLATFORM_FORMAT[i.platform] === format);
 
   return (
     <>
-      <PageTitle eyebrow="Salvati" title="Da leggere" accent="Messi da parte per dopo." />
+      <PageTitle eyebrow={t.eyebrow} title={t.title} accent={t.accent} />
 
       {ready && saved.length === 0 ? (
         <EmptyState
           className="mt-6"
-          label="0 salvati"
-          title="Ancora niente qui"
-          text="Tocca il segnalibro su una card: la ritrovi qui, anche senza rete."
+          label={t.emptyLabel}
+          title={t.emptyTitle}
+          text={t.emptyText}
         >
           <Button href="/" className="mt-5">
-            Vai ai segnali
+            {t.toSignals}
           </Button>
         </EmptyState>
       ) : (
@@ -41,7 +42,7 @@ export default function Saved() {
             ))}
           </ul>
           {saved.length > 0 && shown.length === 0 && (
-            <p className="py-10 text-center font-accent text-xl italic text-cream-2">Nessun salvato di questo formato.</p>
+            <p className="py-10 text-center font-accent text-xl italic text-cream-2">{t.noneFormat}</p>
           )}
         </>
       )}

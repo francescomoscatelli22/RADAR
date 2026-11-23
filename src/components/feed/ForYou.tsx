@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { useRadar } from "@/lib/store";
+import { useRadar, useT } from "@/lib/store";
 import { useSyncStatus } from "@/lib/sync";
-import { FORMAT_LABEL, type Format } from "@/lib/feed";
+import type { Format } from "@/lib/feed";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import PageTitle from "@/components/ui/PageTitle";
@@ -19,6 +19,8 @@ import FormatFilter from "./FormatFilter";
 export default function ForYou() {
   const router = useRouter();
   const { ready, topics } = useRadar();
+  const m = useT();
+  const t = m.forYou;
   const { user, loading } = useAuth();
   const sync = useSyncStatus();
   // con un account si aspetta di sapere se gli argomenti ci sono già (scelti su un altro dispositivo)
@@ -42,16 +44,16 @@ export default function ForYou() {
   return (
     <>
       <PageTitle
-        eyebrow="Per te"
-        title="Segnali"
-        accent="Dal mondo AI, in ordine di arrivo."
+        eyebrow={t.eyebrow}
+        title={t.title}
+        accent={t.accent}
         action={
           <Link
             href="/argomenti"
             className="mb-1 inline-flex min-h-11 shrink-0 items-center gap-1.5 border-[3px] border-cream bg-surface px-3 font-mono text-[11px] font-bold uppercase tracking-wide shadow-zine-sm transition-[transform,box-shadow] duration-100 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
           >
             <Icon name="sliders" size={16} />
-            {topics.length} argomenti
+            {t.topicsCount(topics.length)}
           </Link>
         }
       />
@@ -61,21 +63,17 @@ export default function ForYou() {
         format={format}
         empty={
           <EmptyState
-            label="0 segnali"
-            title={format === "all" ? "Raidar è in ascolto" : `Nessun ${FORMAT_LABEL[format].toLowerCase()} per ora`}
-            text={
-              format === "all"
-                ? "Nessun segnale per i tuoi argomenti, ancora. Prova ad aggiungerne altri."
-                : "Il radar non ha captato niente di questo formato nei tuoi argomenti."
-            }
+            label={t.emptyLabel}
+            title={format === "all" ? t.emptyTitle : t.emptyTitleFormat(m.formats[format].toLowerCase())}
+            text={format === "all" ? t.emptyText : t.emptyTextFormat}
           >
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
               {format !== "all" && (
                 <Button variant="ghost" onClick={() => setFormat("all")}>
-                  Tutti i formati
+                  {t.allFormats}
                 </Button>
               )}
-              <Button href="/argomenti">Cambia argomenti</Button>
+              <Button href="/argomenti">{t.changeTopics}</Button>
             </div>
           </EmptyState>
         }

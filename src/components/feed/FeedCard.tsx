@@ -2,8 +2,8 @@
 
 import { memo, useState } from "react";
 import { PLATFORM_FORMAT, prettyDuration, shownText, thumbUrl, timeAgo, type FeedItem } from "@/lib/feed";
-import { TRANSLATED_LABEL } from "@/lib/languages";
-import { radar, useIsFollowing, useIsSaved, useLang } from "@/lib/store";
+import { LOCALE } from "@/lib/languages";
+import { radar, useIsFollowing, useIsSaved, useLang, useT } from "@/lib/store";
 import { useNow } from "@/lib/clock";
 import { toast } from "@/lib/toast";
 import Icon, { type IconName } from "@/components/ui/Icon";
@@ -16,12 +16,12 @@ import Icon, { type IconName } from "@/components/ui/Icon";
 */
 
 const FORMAT_STYLE = {
-  video: { label: "Video", icon: "play", bg: "bg-card-video" },
-  article: { label: "Articolo", icon: "article", bg: "bg-card-article" },
-  podcast: { label: "Podcast", icon: "headphones", bg: "bg-card-audio" },
-  thread: { label: "Thread", icon: "message", bg: "bg-card-thread" },
-  release: { label: "Release", icon: "package", bg: "bg-card-code" },
-} as const satisfies Record<string, { label: string; icon: IconName; bg: string }>;
+  video: { icon: "play", bg: "bg-card-video" },
+  article: { icon: "article", bg: "bg-card-article" },
+  podcast: { icon: "headphones", bg: "bg-card-audio" },
+  thread: { icon: "message", bg: "bg-card-thread" },
+  release: { icon: "package", bg: "bg-card-code" },
+} as const satisfies Record<string, { icon: IconName; bg: string }>;
 
 /**
  * Miniatura in tre tentativi: versione leggera (wsrv.nl) → immagine originale → niente.
@@ -51,9 +51,10 @@ function Thumb({ src, width, height, className }: { src: string; width: number; 
 /** "5 min": si aggiorna da sola ogni minuto, senza ridisegnare la card. */
 function TimeAgo({ iso }: { iso: string }) {
   const now = useNow();
+  const lang = useLang();
   return (
-    <time dateTime={iso} title={new Date(iso).toLocaleString("it-IT")}>
-      {timeAgo(iso, now)}
+    <time dateTime={iso} title={new Date(iso).toLocaleString(LOCALE[lang])}>
+      {timeAgo(iso, now, lang)}
     </time>
   );
 }
@@ -86,10 +87,13 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
   const isSaved = useIsSaved(item.id);
   const following = useIsFollowing(item.source.id);
   const lang = useLang();
+  const m = useT();
+  const t = m.card;
   // titolo e anteprima nella lingua dell'utente (se il server li ha tradotti), altrimenti l'originale
   const shown = shownText(item, lang);
   const [copied, setCopied] = useState(false);
-  const fmt = FORMAT_STYLE[PLATFORM_FORMAT[item.platform]];
+  const format = PLATFORM_FORMAT[item.platform];
+  const fmt = FORMAT_STYLE[format];
 
   const share = async () => {
     try {
@@ -99,7 +103,7 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
       }
       await navigator.clipboard.writeText(item.url);
       setCopied(true);
-      toast("Link copiato");
+      toast(t.linkCopied);
       setTimeout(() => setCopied(false), 1600);
     } catch {
       /* l'utente ha chiuso il foglio di condivisione: niente da fare */
@@ -110,14 +114,14 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
   const toggleSaved = () => {
     const at = radar.get().saved.findIndex((s) => s.id === item.id);
     radar.toggleSaved(item);
-    if (at === -1) toast("Salvato: lo trovi in Salvati", { label: "Annulla", run: () => radar.toggleSaved(item) });
-    else toast("Tolto dai salvati", { label: "Annulla", run: () => radar.restoreSaved(item, at) });
+    if (at === -1) toast(t.savedToast, { label: m.undo, run: () => radar.toggleSaved(item) });
+    else toast(t.unsavedToast, { label: m.undo, run: () => radar.restoreSaved(item, at) });
   };
 
   const toggleFollow = () => {
     const f = { ids: [item.source.id], name: item.source.name, platform: item.platform };
     radar.toggleFollow(f);
-    toast(following ? `Non segui più ${f.name}` : `Ora segui ${f.name}`, { label: "Annulla", run: () => radar.toggleFollow(f) });
+    toast(following ? t.unfollowed(f.name) : t.followed(f.name), { label: m.undo, run: () => radar.toggleFollow(f) });
   };
 
   // le release hanno titoli come "v0.40.17": davanti ci mettiamo il nome del progetto
@@ -151,14 +155,14 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
           <div className="mb-2 flex items-center gap-2">
             <span className="inline-flex items-center gap-1 bg-card-ink px-2 py-1 font-mono text-[11px] font-bold uppercase leading-none tracking-[0.12em] text-cream">
               <Icon name={fmt.icon} size={12} strokeWidth={2.5} filled={isVideo} />
-              {fmt.label}
+              {m.formatOne[format]}
             </span>
             {item.platform === "hn" && item.meta.points !== undefined && (
               <span className="font-mono text-[11px] font-bold">▲ {item.meta.points}</span>
             )}
             {duration && <span className="font-mono text-[11px] font-bold">{duration}</span>}
             {shown.translated && (
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] opacity-70">· {TRANSLATED_LABEL[lang]}</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] opacity-70">· {m.translated}</span>
             )}
           </div>
 
@@ -170,7 +174,7 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
               className="line-clamp-4 after:absolute after:inset-0 after:content-['']"
             >
               {title}
-              <span className="sr-only"> (si apre in una nuova scheda)</span>
+              <span className="sr-only">{t.newTab}</span>
             </a>
           </h2>
 
@@ -180,7 +184,7 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
 
           {item.platform === "hn" && (
             <p className="mt-2 flex flex-wrap items-center gap-x-3 font-mono text-[11px] font-bold">
-              {item.meta.comments !== undefined && <span>{item.meta.comments} commenti</span>}
+              {item.meta.comments !== undefined && <span>{t.comments(item.meta.comments)}</span>}
               {item.meta.discussionUrl && (
                 <a
                   href={item.meta.discussionUrl}
@@ -188,7 +192,7 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
                   rel="noopener noreferrer"
                   className="relative z-10 inline-flex min-h-8 items-center underline underline-offset-2"
                 >
-                  Apri la discussione
+                  {t.openDiscussion}
                 </a>
               )}
             </p>
@@ -216,17 +220,17 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
         </p>
         <div className="flex shrink-0 items-center">
           <ActionButton
-            label={following ? `Non seguire più ${item.source.name}` : `Segui ${item.source.name}`}
+            label={following ? t.unfollowAria(item.source.name) : t.followAria(item.source.name)}
             pressed={following}
             onClick={toggleFollow}
           >
             <Icon name="eye" size={20} />
           </ActionButton>
-          <ActionButton label={copied ? "Link copiato" : "Condividi"} onClick={share}>
+          <ActionButton label={copied ? t.linkCopied : t.share} onClick={share}>
             <Icon name={copied ? "check" : "share"} size={20} />
           </ActionButton>
           <ActionButton
-            label={isSaved ? "Togli dai salvati" : "Salva"}
+            label={isSaved ? t.unsave : t.save}
             pressed={isSaved}
             onClick={toggleSaved}
           >

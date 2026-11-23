@@ -5,8 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Raidar",
     short_name: "Raidar",
-    description: "Il radar personale che capta le novità sull'intelligenza artificiale.",
-    lang: "it",
+    description: "Your personal radar for catching what's new in artificial intelligence.",
+    lang: "en",
     dir: "ltr",
     start_url: "/",
     scope: "/",
@@ -27,8 +27,8 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     // scorciatoie tenendo premuta l'icona (Android/desktop)
     shortcuts: [
-      { name: "Seguiti", url: "/seguiti" },
-      { name: "Salvati", url: "/salvati" },
+      { name: "Following", url: "/seguiti" },
+      { name: "Saved", url: "/salvati" },
     ],
   };
 }

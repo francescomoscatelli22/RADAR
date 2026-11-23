@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { authErrorMessage, PROVIDER_NAME, signInWithProvider, useAuth, type OAuthProvider } from "@/lib/auth";
 import { supabaseBrowser } from "@/lib/supabase-browser";
-import { useRadar } from "@/lib/store";
+import { useLang, useRadar, useT } from "@/lib/store";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import BrandIcon from "@/components/ui/BrandIcon";
@@ -14,28 +14,8 @@ import CodeRain from "@/components/splash/CodeRain";
 
 type Mode = "login" | "signup";
 
-const COPY = {
-  login: {
-    eyebrow: "Accedi",
-    title: "Bentornato",
-    sticker: "di nuovo qui!",
-    accent: "Ritrova i tuoi argomenti e i tuoi salvati.",
-    cta: "Accedi",
-    switchText: "Non hai un account?",
-    switchLink: "Registrati",
-    switchHref: "/registrati",
-  },
-  signup: {
-    eyebrow: "Registrati",
-    title: "Crea il tuo Raidar",
-    sticker: "benvenuto!",
-    accent: "Un account per ritrovare tutto su ogni dispositivo.",
-    cta: "Crea account",
-    switchText: "Hai già un account?",
-    switchLink: "Accedi",
-    switchHref: "/accedi",
-  },
-} as const;
+// da una pagina si passa all'altra (i testi stanno in lib/i18n.ts)
+const SWITCH_HREF = { login: "/registrati", signup: "/accedi" } as const;
 
 // campo zine: al tocco il bordo diventa giallo e compare l'ombra dura gialla (si vede bene dove stai scrivendo)
 const FIELD =
@@ -88,7 +68,9 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const { configured } = useAuth();
   const { topics } = useRadar();
-  const c = COPY[mode];
+  const lang = useLang();
+  const t = useT();
+  const c = { ...t.auth[mode], switchHref: SWITCH_HREF[mode] };
   const v = useVariants();
 
   const [email, setEmail] = useState("");
@@ -111,7 +93,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     try {
       if (mode === "login") {
         const { error } = await db.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) setError(authErrorMessage(error.message));
+        if (error) setError(authErrorMessage(error.message, lang));
         else after();
       } else {
         const { data, error } = await db.auth.signUp({
@@ -119,12 +101,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           password,
           options: { emailRedirectTo: `${window.location.origin}/` },
         });
-        if (error) setError(authErrorMessage(error.message));
+        if (error) setError(authErrorMessage(error.message, lang));
         else if (data.session) after();
         else setCheckMail(true); // la conferma via email è attiva: serve il link
       }
     } catch (err) {
-      setError(authErrorMessage(err instanceof Error ? err.message : undefined));
+      setError(authErrorMessage(err instanceof Error ? err.message : undefined, lang));
     } finally {
       setBusy(false);
     }
@@ -133,7 +115,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const social = async (provider: OAuthProvider) => {
     setError(null);
     const res = await signInWithProvider(provider);
-    if (!res.ok) setError(`${PROVIDER_NAME[provider]} non è ancora collegato: usa email e password.`);
+    if (!res.ok) setError(t.auth.providerOff(PROVIDER_NAME[provider]));
   };
 
   return (
@@ -229,27 +211,29 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           role="status"
         >
           <Icon name="sparkle" size={32} className="mb-3 text-signal" />
-          <h2 className="font-display text-2xl font-extrabold">Controlla la posta</h2>
+          <h2 className="font-display text-2xl font-extrabold">{t.auth.checkMailTitle}</h2>
           <p className="mt-2 text-cream-2">
-            Ti abbiamo scritto a <strong className="text-cream">{email}</strong>. Apri il link nel messaggio per confermare, poi torna qui.
+            {t.auth.checkMailBefore}
+            <strong className="text-cream">{email}</strong>
+            {t.auth.checkMailAfter}
           </p>
           <Button href="/accedi" className="mt-5" variant="ghost">
-            Vai ad Accedi
+            {t.auth.goToSignIn}
           </Button>
         </motion.div>
       ) : (
         <motion.div variants={v.group} className="flex flex-col">
           {!configured && (
             <motion.p variants={v.item} className="mb-5 border-[3px] border-signal bg-surface p-4 text-[15px] leading-snug" role="note">
-              <strong className="font-display text-base">Gli account non sono ancora attivi.</strong> Puoi usare Raidar lo stesso:
-              argomenti e salvati restano su questo dispositivo.
+              <strong className="font-display text-base">{t.auth.offBold}</strong>
+              {t.auth.offRest}
             </motion.p>
           )}
 
           <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
             <motion.div variants={v.item}>
               <label htmlFor="email" className={LABEL}>
-                Email
+                {t.auth.email}
               </label>
               <input
                 id="email"
@@ -261,7 +245,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nome@esempio.it"
+                placeholder={t.auth.emailPlaceholder}
                 disabled={!configured}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? "auth-error" : undefined}
@@ -271,7 +255,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
             <motion.div variants={v.item}>
               <label htmlFor="password" className={LABEL}>
-                Password
+                {t.auth.password}
               </label>
               <div className="relative">
                 <input
@@ -282,7 +266,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === "signup" ? "Almeno 6 caratteri" : "La tua password"}
+                  placeholder={mode === "signup" ? t.auth.passwordNew : t.auth.passwordCurrent}
                   disabled={!configured}
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? "auth-error" : undefined}
@@ -294,7 +278,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                   aria-pressed={show}
                   className="absolute right-1 top-1/2 min-h-11 -translate-y-1/2 px-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2"
                 >
-                  {show ? "Nascondi" : "Mostra"}
+                  {show ? t.auth.hide : t.auth.show}
                 </button>
               </div>
             </motion.div>
@@ -317,7 +301,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
             <motion.div variants={v.item} className="mt-1">
               <Button type="submit" full className={CTA_DISABLED} disabled={!configured || busy || !email || password.length < 6}>
-                {busy ? "Un attimo…" : c.cta}
+                {busy ? t.auth.busy : c.cta}
                 {!busy && <Icon name="back" size={18} strokeWidth={3} className="rotate-180" />}
               </Button>
             </motion.div>
@@ -327,25 +311,25 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             variants={v.item}
             className="my-5 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2"
           >
-            <span className="ruler flex-1 text-cream/25" /> oppure <span className="ruler flex-1 text-cream/25" />
+            <span className="ruler flex-1 text-cream/25" /> {t.auth.or} <span className="ruler flex-1 text-cream/25" />
           </motion.div>
 
           <div className="flex flex-col gap-3">
             <motion.div variants={v.item}>
               <Button variant="secondary" full onClick={() => social("google")} disabled={!configured}>
                 <BrandIcon name="google" />
-                Continua con Google
+                {t.splash.withGoogle}
               </Button>
             </motion.div>
             <motion.div variants={v.item}>
               <Button variant="secondary" full onClick={() => social("github")} disabled={!configured}>
                 <BrandIcon name="github" />
-                Continua con GitHub
+                {t.splash.withGithub}
               </Button>
             </motion.div>
             <motion.div variants={v.item}>
               <Button variant="ghost" full onClick={() => router.replace(topics === null ? "/argomenti" : "/")}>
-                Continua senza account
+                {t.auth.withoutAccount}
               </Button>
             </motion.div>
           </div>
@@ -370,7 +354,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           replace
           className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-cream/25 px-4 font-mono text-xs font-bold uppercase tracking-wide text-cream-2 transition-colors duration-150 hover:border-cream hover:text-cream active:scale-95 motion-reduce:transition-none"
         >
-          <Icon name="back" size={18} /> Indietro
+          <Icon name="back" size={18} /> {t.back}
         </Link>
       </motion.footer>
     </motion.main>

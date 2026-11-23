@@ -10,7 +10,8 @@ export const LANGUAGES: { code: Lang; label: string; name: string }[] = [
   { code: "en", label: "English", name: "english" },
 ];
 
-export const DEFAULT_LANG: Lang = "it";
+/** La lingua di base dell'app: quella che si vede finché l'utente non ne sceglie un'altra. */
+export const DEFAULT_LANG: Lang = "en";
 
 export function isLang(value: unknown): value is Lang {
   return typeof value === "string" && LANGUAGES.some((l) => l.code === value);
@@ -19,9 +20,6 @@ export function isLang(value: unknown): value is Lang {
 export function langLabel(code: string) {
   return LANGUAGES.find((l) => l.code === code)?.label ?? code;
 }
-
-/** Il segnalino sulle card tradotte. */
-export const TRANSLATED_LABEL: Record<Lang, string> = { it: "Tradotto", en: "Translated" };
 
 /** Tag "BCP 47" per date e orari (Intl). */
 export const LOCALE: Record<Lang, string> = { it: "it-IT", en: "en-GB" };

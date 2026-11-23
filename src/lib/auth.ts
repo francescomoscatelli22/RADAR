@@ -3,6 +3,8 @@
 import { useSyncExternalStore } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabaseBrowser, authConfigured } from "./supabase-browser";
+import { messages } from "./i18n";
+import type { Lang } from "./languages";
 
 /*
   Stato dell'accesso, leggibile da qualunque componente con useAuth().
@@ -51,16 +53,17 @@ export function useAuth(): AuthState {
 }
 
 /** Traduce gli errori di Supabase in frasi chiare per l'utente. */
-export function authErrorMessage(message: string | undefined) {
+export function authErrorMessage(message: string | undefined, lang: Lang) {
   const m = (message ?? "").toLowerCase();
-  if (m.includes("invalid login")) return "Email o password non corrette.";
-  if (m.includes("already registered") || m.includes("already been registered")) return "Esiste già un account con questa email: prova ad accedere.";
-  if (m.includes("at least") && m.includes("character")) return "La password deve avere almeno 6 caratteri.";
-  if (m.includes("valid email") || m.includes("invalid email") || m.includes("unable to validate email")) return "Controlla l'indirizzo email: non sembra valido.";
-  if (m.includes("not confirmed")) return "Prima conferma la tua email: ti abbiamo scritto un link.";
-  if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes")) return "Troppi tentativi: riprova tra qualche minuto.";
-  if (m.includes("failed to fetch") || m.includes("network")) return "Connessione assente: riprova quando torna la rete.";
-  return "Qualcosa è andato storto. Riprova.";
+  const e = messages(lang).auth.errors;
+  if (m.includes("invalid login")) return e.invalidLogin;
+  if (m.includes("already registered") || m.includes("already been registered")) return e.alreadyRegistered;
+  if (m.includes("at least") && m.includes("character")) return e.shortPassword;
+  if (m.includes("valid email") || m.includes("invalid email") || m.includes("unable to validate email")) return e.invalidEmail;
+  if (m.includes("not confirmed")) return e.notConfirmed;
+  if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes")) return e.rateLimit;
+  if (m.includes("failed to fetch") || m.includes("network")) return e.network;
+  return e.generic;
 }
 
 /** Le app con cui si può accedere. Per aggiungerne una: qui, il provider in Supabase e un pulsante. */

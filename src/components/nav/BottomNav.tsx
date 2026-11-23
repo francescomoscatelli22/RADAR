@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon, { type IconName } from "@/components/ui/Icon";
-import { useRadar } from "@/lib/store";
+import { useRadar, useT } from "@/lib/store";
 
 /*
   Barra in basso con le tre schede. Sta sopra la barra Home dell'iPhone (margine di sicurezza)
@@ -12,10 +12,10 @@ import { useRadar } from "@/lib/store";
   Come nelle app iPhone: toccare la scheda in cui sei già riporta in cima.
   Cambiando scheda il contenuto scorre verso destra o sinistra secondo la posizione (vedi PageTransition).
 */
-const TABS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Per te", icon: "radar" },
-  { href: "/seguiti", label: "Seguiti", icon: "eye" },
-  { href: "/salvati", label: "Salvati", icon: "bookmark" },
+const TABS: { href: string; key: "forYou" | "following" | "saved"; icon: IconName }[] = [
+  { href: "/", key: "forYou", icon: "radar" },
+  { href: "/seguiti", key: "following", icon: "eye" },
+  { href: "/salvati", key: "saved", icon: "bookmark" },
 ];
 
 const isActive = (href: string, pathname: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -23,13 +23,14 @@ const isActive = (href: string, pathname: string) => (href === "/" ? pathname ==
 export default function BottomNav() {
   const pathname = usePathname();
   const { saved } = useRadar();
+  const m = useT().nav;
   // il profilo sta "a destra" di tutte le schede
   const current = TABS.findIndex((t) => isActive(t.href, pathname));
   const from = current === -1 ? TABS.length : current;
 
   return (
     <nav
-      aria-label="Schede principali"
+      aria-label={m.label}
       className="fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-cream bg-bg"
       style={{ paddingBottom: "var(--safe-bottom)", viewTransitionName: "app-nav" }}
     >
@@ -52,10 +53,10 @@ export default function BottomNav() {
                 }`}
               >
                 <Icon name={t.icon} size={22} filled={active && t.icon === "bookmark"} strokeWidth={active ? 2.5 : 2} />
-                {t.label}
+                {m.tabs[t.key]}
                 {t.href === "/salvati" && saved.length > 0 && (
                   <span
-                    aria-label={`${saved.length} salvati`}
+                    aria-label={m.savedCount(saved.length)}
                     className="absolute right-[calc(50%-26px)] top-2 grid min-w-5 place-items-center rounded-full border-2 border-card-ink bg-accent px-1 font-mono text-[11px] font-bold leading-4 text-card-ink"
                   >
                     {saved.length > 99 ? "99+" : saved.length}

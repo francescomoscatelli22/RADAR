@@ -3,6 +3,7 @@
 import { useMemo, type RefObject } from "react";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import type { Signal } from "@/lib/signals";
+import { useT } from "@/lib/store";
 import {
   BLIP_LIFE,
   CARD_APPEAR,
@@ -11,7 +12,6 @@ import {
   CX,
   CY,
   KIND_COLOR,
-  KIND_LABEL,
   RING_RADII,
   SCOPE_R,
   blipGeo,
@@ -295,6 +295,7 @@ function BlipSlot({ i, sweep, data, version }: SlotProps & { i: number }) {
 const CARD_POOL = 2;
 
 function CardSlot({ j, sweep, data, version }: SlotProps & { j: number }) {
+  const kindNames = useT().formatOne; // "Video", "Article"… nella lingua scelta
   const ellAt = (s: number) => {
     const e = labeledNow(s);
     return e < 0 ? -1 : e - mod(e - j, CARD_POOL);
@@ -332,7 +333,7 @@ function CardSlot({ j, sweep, data, version }: SlotProps & { j: number }) {
   });
   const head = useTransform([sweep, version], ([s]: number[]) => {
     const it = itemAt(s);
-    return it ? `${KIND_LABEL[it.kind]} · ${it.source}` : "";
+    return it ? `${kindNames[it.kind]} · ${it.source}` : "";
   });
   const title = useTransform([sweep, version], ([s]: number[]) => itemAt(s)?.title ?? "");
 

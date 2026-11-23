@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { signOut, useAuth } from "@/lib/auth";
-import { radar, useLang, useRadar } from "@/lib/store";
+import { radar, useLang, useRadar, useT } from "@/lib/store";
 import { LANGUAGES } from "@/lib/languages";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
@@ -51,17 +51,18 @@ export default function Profile() {
   const { configured, loading, user } = useAuth();
   const { topics, follows, saved } = useRadar();
   const lang = useLang();
+  const t = useT().profile;
   const standalone = useStandalone();
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
     <>
-      <PageTitle eyebrow="Profilo" title="Tu" accent="Account, argomenti e app." />
+      <PageTitle eyebrow={t.eyebrow} title={t.title} accent={t.accent} />
 
-      <Section title="Account">
+      <Section title={t.account}>
         {!configured ? (
           <p className="text-[15px] leading-snug text-cream-2">
-            Gli account non sono ancora attivi. Intanto tutto resta su questo dispositivo: argomenti, fonti seguite e salvati.
+            {t.accountOff}
           </p>
         ) : loading ? (
           <div className="skeleton h-12" aria-hidden="true" />
@@ -69,30 +70,30 @@ export default function Profile() {
           <>
             <p className="font-display text-lg font-extrabold">{user.email}</p>
             <p className="mt-1 text-[15px] leading-snug text-cream-2">
-              Argomenti, fonti e salvati si sincronizzano su ogni dispositivo in cui accedi.
+              {t.accountSynced}
             </p>
             <Button variant="ghost" className="mt-4" onClick={() => signOut()}>
-              <Icon name="logout" size={18} /> Esci
+              <Icon name="logout" size={18} /> {t.signOut}
             </Button>
           </>
         ) : (
           <>
             <p className="text-[15px] leading-snug text-cream-2">
-              Crea un account per ritrovare argomenti, fonti e salvati su iPhone e computer.
+              {t.accountCreate}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Button href="/registrati">Registrati</Button>
+              <Button href="/registrati">{t.signUp}</Button>
               <Button href="/accedi" variant="ghost">
-                Accedi
+                {t.signIn}
               </Button>
             </div>
           </>
         )}
       </Section>
 
-      <Section title="Lingua">
+      <Section title={t.language}>
         <p className="mb-4 text-[15px] leading-snug text-cream-2">
-          Titoli e anteprime scritti in un&apos;altra lingua vengono tradotti nella tua. Il link porta sempre all&apos;originale.
+          {t.languageText}
         </p>
         <div className="flex flex-wrap gap-3">
           {LANGUAGES.map((l) => (
@@ -103,25 +104,29 @@ export default function Profile() {
         </div>
       </Section>
 
-      <Section title="Il tuo radar">
-        <Row href="/argomenti" icon="sliders" label="Argomenti" value={topics ? `${topics.length} scelti` : "da scegliere"} />
-        <Row href="/seguiti" icon="eye" label="Fonti seguite" value={String(follows.length)} />
-        <Row href="/salvati" icon="bookmark" label="Salvati" value={String(saved.length)} />
+      <Section title={t.yourRadar}>
+        <Row href="/argomenti" icon="sliders" label={t.topics} value={topics ? t.topicsValue(topics.length) : t.topicsNone} />
+        <Row href="/seguiti" icon="eye" label={t.followedSources} value={String(follows.length)} />
+        <Row href="/salvati" icon="bookmark" label={t.saved} value={String(saved.length)} />
       </Section>
 
       {!standalone && (
-        <Section title="Installa Raidar">
+        <Section title={t.install}>
           <p className="text-[15px] leading-snug text-cream-2">
-            Su iPhone: apri Raidar in <strong className="text-cream">Safari</strong>, tocca{" "}
-            <Icon name="share" size={16} className="inline -translate-y-px" /> <strong className="text-cream">Condividi</strong> e poi{" "}
-            <strong className="text-cream">Aggiungi alla schermata Home</strong>. Si apre a schermo intero, come un&apos;app.
+            {t.installBefore}
+            <strong className="text-cream">Safari</strong>
+            {t.installMid1}
+            <Icon name="share" size={16} className="inline -translate-y-px" /> <strong className="text-cream">{t.installShare}</strong>
+            {t.installMid2}
+            <strong className="text-cream">{t.installAdd}</strong>
+            {t.installAfter}
           </p>
         </Section>
       )}
 
-      <Section title="Dati su questo dispositivo">
+      <Section title={t.data}>
         <p className="text-[15px] leading-snug text-cream-2">
-          Cancella argomenti, fonti seguite e salvati da questo dispositivo. Se hai un account, restano al sicuro lì.
+          {t.dataText}
         </p>
         {confirmReset ? (
           <div className="mt-4 flex flex-wrap gap-3">
@@ -132,21 +137,21 @@ export default function Profile() {
                 setConfirmReset(false);
               }}
             >
-              <Icon name="trash" size={18} /> Sì, cancella
+              <Icon name="trash" size={18} /> {t.yesDelete}
             </Button>
             <Button variant="ghost" onClick={() => setConfirmReset(false)}>
-              Annulla
+              {t.cancel}
             </Button>
           </div>
         ) : (
           <Button variant="ghost" className="mt-4" onClick={() => setConfirmReset(true)}>
-            <Icon name="trash" size={18} /> Cancella dati
+            <Icon name="trash" size={18} /> {t.deleteData}
           </Button>
         )}
       </Section>
 
       <p className="mt-8 text-center font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-cream-2">
-        Raidar · titoli e link, il resto sui siti originali
+        {t.footer}
       </p>
     </>
   );

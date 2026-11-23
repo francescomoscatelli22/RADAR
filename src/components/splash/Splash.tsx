@@ -5,6 +5,7 @@ import SignalCard from "./SignalCard";
 import { useOpeningCategories } from "./news";
 import CodeRain from "./CodeRain";
 import Wordmark from "@/components/ui/Wordmark";
+import { useT } from "@/lib/store";
 import { ARM_ANGLE, passDelay, u } from "./geometry";
 import "./splash.css";
 
@@ -199,6 +200,7 @@ export default function Splash({
     setTints((prev) => prev.map((t, i) => (i === target ? { color, n } : t)));
   };
   // le due strisce in fondo: i settori AI mescolati a ogni apertura, divisi in due liste senza voci in comune
+  const t = useT().splash;
   const opening = useOpeningCategories();
   const tapeA = useMemo(() => opening.filter((_, i) => i % 2 === 0), [opening]);
   const tapeB = useMemo(() => opening.filter((_, i) => i % 2 === 1), [opening]);
@@ -240,17 +242,17 @@ export default function Splash({
       className={`splash ${stage === "leaving" ? "splash-leaving" : ""}`}
       data-stage={stage}
       role="region"
-      aria-label="Benvenuto in Raidar"
+      aria-label={t.region}
       onAnimationEnd={handleEnd}
     >
       <div className="splash-hole" />
       <div className="splash-content">
-        {/* In intro, tutto lo schermo è un unico grande pulsante "tocca per iniziare" */}
+        {/* In intro, tutto lo schermo è un unico grande pulsante "tocca per accedere" */}
         {stage === "intro" && (
           <button
             type="button"
             className="splash-tap"
-            aria-label="Tocca per iniziare"
+            aria-label={t.tapToSignIn}
             onClick={onStart}
           />
         )}
@@ -425,7 +427,9 @@ export default function Splash({
             <Wordmark />
           </div>
           <p className="splash-sub">
-            Il meglio dell&apos;<span>AI</span>, in un posto solo.
+            {t.subBefore}
+            <span>AI</span>
+            {t.subAfter}
           </p>
 
           {/* ---------- frase che ruota (spenta per ora: vedi SHOW_PHRASES) ---------- */}
@@ -443,7 +447,7 @@ export default function Splash({
           {/* ---------- invito a toccare (solo intro) ---------- */}
           <div className="splash-hint" aria-hidden="true">
             <i />
-            Tocca per iniziare
+            {t.tapToSignIn}
           </div>
 
           {/* ---------- pulsanti (solo menu) ---------- */}
@@ -455,7 +459,7 @@ export default function Splash({
               tabIndex={menu ? 0 : -1}
               onClick={() => onChoose("/accedi")}
             >
-              Accedi
+              {t.signIn}
             </button>
             <button
               type="button"
@@ -464,10 +468,10 @@ export default function Splash({
               tabIndex={menu ? 0 : -1}
               onClick={() => onChoose("/registrati")}
             >
-              Registrati
+              {t.signUp}
             </button>
             <span className="splash-sticker splash-sticker-first" style={{ left: u(306), top: u(462), "--rot": "-6deg" } as CSSProperties}>
-              PRIMA VOLTA?
+              {t.firstTime}
             </span>
             <button
               type="button"
@@ -477,7 +481,7 @@ export default function Splash({
               onClick={() => onSocial("google")}
             >
               <GoogleLogo />
-              Continua con Google
+              {t.withGoogle}
             </button>
             <button
               type="button"
@@ -487,7 +491,7 @@ export default function Splash({
               onClick={() => onSocial("github")}
             >
               <GitHubLogo />
-              Continua con GitHub
+              {t.withGithub}
             </button>
             <p className="splash-note" role="status" style={{ top: u(684) }}>
               {note}

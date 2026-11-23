@@ -3,6 +3,9 @@
   Nessuna dipendenza da React o da Next.js.
 */
 
+import { LOCALE, type Lang } from "./languages";
+import { messages } from "./i18n";
+
 export type Platform = "youtube" | "article" | "podcast" | "github" | "hn";
 
 export type FeedItem = {
@@ -67,15 +70,6 @@ export const PLATFORM_FORMAT: Record<Platform, Exclude<Format, "all">> = {
   github: "release",
 };
 
-export const FORMAT_LABEL: Record<Format, string> = {
-  all: "Tutto",
-  video: "Video",
-  article: "Articoli",
-  podcast: "Podcast",
-  thread: "Thread",
-  release: "Release",
-};
-
 /** Titolo e anteprima da mostrare: la traduzione se è nella lingua scelta, altrimenti l'originale. */
 export function shownText(item: FeedItem, lang: string) {
   const t = item.tr && item.tr.lang === lang ? item.tr : null;
@@ -87,18 +81,19 @@ export function cleanSourceName(name: string) {
   return name.replace(/\s*\(release\)\s*$/i, "").replace(/^Hacker News:.*$/i, "Hacker News");
 }
 
-/** "5 min", "3 h", "2 g", "4 sett" — da quanto è uscito un contenuto. */
-export function timeAgo(iso: string, now = Date.now()) {
+/** "5 min", "3 h", "2 d", "4 w" (in italiano "2 g", "4 sett") — da quanto è uscito un contenuto. */
+export function timeAgo(iso: string, now: number, lang: Lang) {
+  const u = messages(lang).time;
   const min = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
-  if (min < 1) return "ora";
-  if (min < 60) return `${min} min`;
+  if (min < 1) return u.now;
+  if (min < 60) return `${min} ${u.min}`;
   const h = Math.round(min / 60);
-  if (h < 24) return `${h} h`;
+  if (h < 24) return `${h} ${u.hour}`;
   const d = Math.round(h / 24);
-  if (d < 7) return `${d} g`;
+  if (d < 7) return `${d} ${u.day}`;
   const w = Math.round(d / 7);
-  if (w < 9) return `${w} sett`;
-  return `${Math.round(d / 30)} mesi`;
+  if (w < 9) return `${w} ${u.week}`;
+  return `${Math.round(d / 30)} ${u.month}`;
 }
 
 /**
@@ -122,8 +117,9 @@ export function thumbUrl(src: string, width: number, height?: number) {
   return `https://wsrv.nl/?${qs}`;
 }
 
-/** "Oggi", "Ieri" o "lunedì 18 novembre": l'etichetta del giorno nel feed. */
-export function dayLabel(iso: string, now = Date.now()) {
+/** "Today", "Yesterday" o "Monday 18 November" (in italiano "Oggi", "Ieri", "lunedì 18 novembre"): l'etichetta del giorno nel feed. */
+export function dayLabel(iso: string, now: number, lang: Lang) {
+  const m = messages(lang);
   const d = new Date(iso);
   const start = (t: number) => {
     const x = new Date(t);
@@ -131,9 +127,9 @@ export function dayLabel(iso: string, now = Date.now()) {
     return x.getTime();
   };
   const diff = Math.round((start(now) - start(d.getTime())) / 86_400_000);
-  if (diff <= 0) return "Oggi";
-  if (diff === 1) return "Ieri";
-  return new Intl.DateTimeFormat("it-IT", {
+  if (diff <= 0) return m.today;
+  if (diff === 1) return m.yesterday;
+  return new Intl.DateTimeFormat(LOCALE[lang], {
     weekday: "long",
     day: "numeric",
     month: "long",

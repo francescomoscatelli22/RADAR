@@ -220,14 +220,6 @@ export function cardSlot(ell: number, height: number) {
   return order[0];
 }
 
-export const KIND_LABEL: Record<SignalKind, string> = {
-  video: "Video",
-  article: "Articolo",
-  thread: "Thread",
-  release: "Release",
-  podcast: "Podcast",
-};
-
 export const KIND_COLOR: Record<SignalKind, string> = {
   video: "var(--color-card-video)",
   article: "var(--color-card-article)",

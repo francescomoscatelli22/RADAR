@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { POOL, type Item, type Type } from "./news";
+import { poolFor, type Item, type Type } from "./news";
 import { u } from "./geometry";
+import { useLang, useT } from "@/lib/store";
 
 /*
   La card in evidenza sotto il radar: UNA sola alla volta, grande e leggibile.
@@ -28,19 +29,19 @@ export const COLOR: Record<Type, string> = {
   audio: "--color-card-audio",
 };
 
-// adesivo di ogni formato (il post ha il nastro adesivo)
-const STICKER: Record<Type, { text: string; cls: string; rot: number } | null> = {
-  video: { text: "NUOVO!", cls: "splash-sticker-new", rot: 8 },
+// adesivo di ogni formato (il post ha il nastro adesivo); il testo viene dal dizionario (lib/i18n.ts)
+const STICKER: Record<Type, { text: "new" | "read" | "hot" | "onAir"; cls: string; rot: number } | null> = {
+  video: { text: "new", cls: "splash-sticker-new", rot: 8 },
   post: null,
-  article: { text: "LEGGI!", cls: "splash-sticker-hot", rot: 7 },
-  thread: { text: "HOT", cls: "splash-sticker-hot", rot: 10 },
-  release: { text: "NUOVA!", cls: "splash-sticker-new", rot: 8 },
-  audio: { text: "ON AIR", cls: "splash-sticker-hot", rot: 7 },
+  article: { text: "read", cls: "splash-sticker-hot", rot: 7 },
+  thread: { text: "hot", cls: "splash-sticker-hot", rot: 10 },
+  release: { text: "new", cls: "splash-sticker-new", rot: 8 },
+  audio: { text: "onAir", cls: "splash-sticker-hot", rot: 7 },
 };
 
 const WAVE = [8, 18, 12, 24, 9, 16, 28, 13, 20, 8, 17, 11, 25, 14, 9, 19, 12, 22, 10, 16, 8, 21, 13, 9];
 
-type Live = { item: Item; n: number; life: number; delay: number };
+type Live = { idx: number; n: number; life: number; delay: number };
 
 function Play({ size = 14 }: { size?: number }) {
   return (
@@ -51,16 +52,17 @@ function Play({ size = 14 }: { size?: number }) {
 }
 
 // prossima notizia: formato diverso da quello attuale e da quello prima
-function pickNext(current: Item, previous: Item | null, cursor: number) {
-  for (let i = 1; i <= POOL.length; i++) {
-    const idx = (cursor + i) % POOL.length;
-    const it = POOL[idx];
+function pickNext(pool: Item[], current: Item, previous: Item | null, cursor: number) {
+  for (let i = 1; i <= pool.length; i++) {
+    const idx = (cursor + i) % pool.length;
+    const it = pool[idx];
     if (it.type !== current.type && it.type !== previous?.type && it.id !== current.id) return idx;
   }
-  return (cursor + 1) % POOL.length;
+  return (cursor + 1) % pool.length;
 }
 
 function Body({ item }: { item: Item }) {
+  const t = useT().splash;
   switch (item.type) {
     case "video":
       return (
@@ -104,10 +106,10 @@ function Body({ item }: { item: Item }) {
         <div className="hc-row">
           <div className="hc-points">
             <b>{item.points}</b>
-            <small>PUNTI</small>
+            <small>{t.points}</small>
           </div>
           <div className="hc-col">
-            <small>HACKER NEWS · THREAD</small>
+            <small>{t.hnThread}</small>
             <b className="hc-title">{item.title}</b>
           </div>
         </div>
@@ -147,8 +149,9 @@ function Body({ item }: { item: Item }) {
   }
 }
 
-function Card({ live }: { live: Live }) {
-  const t = live.item.type;
+function Card({ live, item }: { live: Live; item: Item }) {
+  const words = useT().splash.sticker;
+  const t = item.type;
   const sticker = STICKER[t];
   const tilt = TILTS[live.n % TILTS.length];
   const shift = SHIFTS[live.n % SHIFTS.length];
@@ -167,13 +170,13 @@ function Card({ live }: { live: Live }) {
         } as CSSProperties
       }
     >
-      <Body item={live.item} />
+      <Body item={item} />
       {sticker && (
         <span
           className={`splash-sticker splash-card-sticker ${sticker.cls}`}
           style={{ "--rot": `${sticker.rot}deg` } as CSSProperties}
         >
-          {sticker.text}
+          {words[sticker.text]}
         </span>
       )}
       {t === "post" && <span className="splash-tapepiece splash-card-tape" />}
@@ -183,16 +186,20 @@ function Card({ live }: { live: Live }) {
 
 // onShow: a ogni nuova card dice quale numero è e di che colore (il radar colora un suo pallino dello stesso colore)
 export default function SignalCard({ onShow }: { onShow?: (n: number, color: string) => void }) {
+  // le notizie di esempio hanno lo stesso ordine in ogni lingua: si ricorda solo il numero della notizia
+  const pool = poolFor(useLang());
   const [live, setLive] = useState<Live>({
-    item: POOL[0],
+    idx: 0,
     n: 0,
     life: FIRST_DELAY_S + CHANGE_MS / 1000,
     delay: FIRST_DELAY_S,
   });
-  const state = useRef({ current: POOL[0], previous: null as Item | null, cursor: 0, n: 0 });
+  const state = useRef({ current: 0, previous: null as number | null, n: 0 });
   const show = useRef(onShow);
+  const poolRef = useRef(pool);
   useEffect(() => {
     show.current = onShow;
+    poolRef.current = pool;
   });
 
   useEffect(() => {
@@ -202,17 +209,17 @@ export default function SignalCard({ onShow }: { onShow?: (n: number, color: str
     let interval: ReturnType<typeof setInterval> | undefined;
     const advance = () => {
       const s = state.current;
-      const idx = pickNext(s.current, s.previous, s.cursor);
+      const list = poolRef.current;
+      const idx = pickNext(list, list[s.current], s.previous === null ? null : list[s.previous], s.current);
       s.previous = s.current;
-      s.current = POOL[idx];
-      s.cursor = idx;
+      s.current = idx;
       s.n += 1;
-      setLive({ item: POOL[idx], n: s.n, life: CHANGE_MS / 1000, delay: 0 });
-      show.current?.(s.n, `var(${COLOR[POOL[idx].type]})`);
+      setLive({ idx, n: s.n, life: CHANGE_MS / 1000, delay: 0 });
+      show.current?.(s.n, `var(${COLOR[list[idx].type]})`);
     };
 
     // la prima card entra dopo FIRST_DELAY_S: il pallino si colora in quel momento
-    const first = setTimeout(() => show.current?.(0, `var(${COLOR[POOL[0].type]})`), FIRST_DELAY_S * 1000);
+    const first = setTimeout(() => show.current?.(0, `var(${COLOR[poolRef.current[0].type]})`), FIRST_DELAY_S * 1000);
 
     const start = setTimeout(() => {
       advance();
@@ -228,7 +235,7 @@ export default function SignalCard({ onShow }: { onShow?: (n: number, color: str
 
   return (
     <div className="splash-herozone">
-      <Card key={live.n} live={live} />
+      <Card key={live.n} live={live} item={pool[live.idx]} />
     </div>
   );
 }

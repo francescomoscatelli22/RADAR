@@ -1,10 +1,12 @@
 "use client";
 
 import { dismissToast, useToast } from "@/lib/toast";
+import { useT } from "@/lib/store";
 
 /** Dove compaiono le notifiche brevi: sopra la barra delle schede, annunciate anche a VoiceOver. */
 export default function Toaster() {
   const t = useToast();
+  const m = useT();
   return (
     <div
       aria-live="polite"
@@ -32,7 +34,7 @@ export default function Toaster() {
           ) : (
             <button
               type="button"
-              aria-label="Chiudi"
+              aria-label={m.close}
               onClick={dismissToast}
               className="grid size-11 shrink-0 place-items-center font-mono text-lg font-bold"
             >

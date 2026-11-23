@@ -56,7 +56,7 @@ const instrument = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: "Raidar",
-  description: "Il radar personale che capta le novità sull'intelligenza artificiale.",
+  description: "Your personal radar for catching what's new in artificial intelligence.",
   // su iPhone, aggiunta alla Home: si apre a schermo intero con la barra di stato trasparente
   appleWebApp: { capable: true, title: "Raidar", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
@@ -79,7 +79,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="it"
+      lang="en"
       className={`${bricolage.variable} ${martian.variable} ${instrument.variable} ${permanent.variable} ${newsreader.variable} ${unbounded.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { FeedItem, Platform } from "@/lib/feed";
 import { DEFAULT_LANG, isLang, type Lang } from "@/lib/languages";
+import { messages, type Messages } from "@/lib/i18n";
 
 /*
   Archivio locale di Radar (sul dispositivo, in localStorage): argomenti scelti,
@@ -13,7 +14,7 @@ import { DEFAULT_LANG, isLang, type Lang } from "@/lib/languages";
 export type Follow = { ids: string[]; name: string; platform: Platform };
 
 export type RadarData = {
-  lang: Lang | null; // lingua scelta; null = non ancora scelta (si usa l'italiano)
+  lang: Lang | null; // lingua scelta; null = non ancora scelta (si usa l'inglese, la lingua di base)
   topics: string[] | null; // null = la scelta degli argomenti non è ancora stata fatta
   follows: Follow[];
   saved: FeedItem[]; // copie complete: si rileggono anche offline
@@ -152,7 +153,12 @@ export function useRadar(): RadarState {
   return useSyncExternalStore(subscribe, getState, () => SERVER);
 }
 
-/** La lingua dell'utente (italiano finché non ne sceglie un'altra). Cambia solo quando la cambia lui. */
+/** I testi dell'interfaccia nella lingua dell'utente (vedi lib/i18n.ts). */
+export function useT(): Messages {
+  return messages(useLang());
+}
+
+/** La lingua dell'utente (inglese finché non ne sceglie un'altra). Cambia solo quando la cambia lui. */
 export function useLang(): Lang {
   return useSyncExternalStore(
     subscribe,

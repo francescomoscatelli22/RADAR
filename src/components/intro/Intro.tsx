@@ -9,7 +9,7 @@ import Wordmark from "@/components/ui/Wordmark";
 import { interleave } from "./radar-model";
 import type { Signal, SignalsResponse } from "@/lib/signals";
 import { LANGUAGES, langLabel } from "@/lib/languages";
-import { radar, useLang } from "@/lib/store";
+import { radar, useLang, useT } from "@/lib/store";
 import {
   ART_H,
   ART_W,
@@ -68,7 +68,8 @@ function Title({ time, reduce }: { time: Time; reduce: boolean }) {
 
 // ---------- sottotitolo, sotto il nome: dice in una riga cosa trovi nell'app ----------
 function Subtitle({ time, reduce }: { time: Time; reduce: boolean }) {
-  const p = (t: number) => (reduce ? 1 : easeOut(clamp01((t - 0.45) / 0.7)));
+  const t = useT().splash;
+  const p =(t: number) => (reduce ? 1 : easeOut(clamp01((t - 0.45) / 0.7)));
   const opacity = useTransform(time, (t) => p(t));
   const y = useTransform(time, (t) => 10 * (1 - p(t)));
   return (
@@ -89,26 +90,27 @@ function Subtitle({ time, reduce }: { time: Time; reduce: boolean }) {
         y,
       }}
     >
-      Il meglio dell&apos;<span style={{ color: YELLOW }}>AI</span>, in un posto solo.
+      {t.subBefore}
+      <span style={{ color: YELLOW }}>AI</span>
+      {t.subAfter}
     </motion.p>
   );
 }
 
 // ---------- barra di caricamento: 8,5 secondi esatti ----------
-const STATUS = [
-  { from: 0, text: "CAPTO SEGNALI…" },
-  { from: 0.25, text: "LEGGO LE FONTI…" },
-  { from: 0.5, text: "ORDINO IL FEED…" },
-  { from: 0.78, text: "QUASI FATTO…" },
-  { from: 1, text: "PRONTO" },
-];
+const STATUS_FROM = [0, 0.25, 0.5, 0.78, 1]; // da che punto della barra compare ogni scritta (i testi stanno in lib/i18n.ts)
 
 function Bar({ time, live }: { time: Time; live: Time }) {
+  const texts = useT().intro.status;
   const progress = (t: number) => clamp01(t / BAR_SECONDS);
   const percent = useTransform(time, (t) => `${Math.round(progress(t) * 100)}%`);
   const status = useTransform(time, (t) => {
     const p = progress(t);
-    return [...STATUS].reverse().find((s) => p >= s.from)?.text ?? STATUS[0].text;
+    let at = 0;
+    STATUS_FROM.forEach((from, i) => {
+      if (p >= from) at = i;
+    });
+    return texts[at];
   });
   const enter = useTransform(time, (t) => 30 * (1 - easeOut(clamp01(t / 0.5))));
   const opacity = useTransform(time, (t) => clamp01(t / 0.3));
@@ -183,6 +185,7 @@ function Pixels({ time, live }: { time: Time; live: Time }) {
 
 // ---------- fine del caricamento: "Tocca per continuare" (nell'artboard, solo grafica) ----------
 function ContinueHint() {
+  const t = useT().intro;
   return (
     <motion.div
       aria-hidden="true"
@@ -211,7 +214,7 @@ function ContinueHint() {
         }}
       >
         <i style={{ display: "block", width: 8, height: 8, borderRadius: "50%", background: GREEN, boxShadow: `0 0 8px ${GREEN}` }} />
-        Tocca per continuare
+        {t.tapToContinue}
       </motion.span>
     </motion.div>
   );
@@ -341,6 +344,7 @@ export default function Intro({ onReveal, onDone }: { onReveal: () => void; onDo
   const [ready, setReady] = useState(false); // barra al 100%: l'intro aspetta un tocco
   const [go, setGo] = useState(false); // toccato: partono le strisce
   const lang = useLang();
+  const t = useT();
   const releasedRef = useRef(false);
   const readyRef = useRef(false);
 
@@ -485,7 +489,7 @@ export default function Intro({ onReveal, onDone }: { onReveal: () => void; onDo
     <div
       ref={rootRef}
       role="status"
-      aria-label="Caricamento di Raidar"
+      aria-label={t.intro.loading}
       style={{
         position: "fixed",
         inset: 0,
@@ -547,7 +551,7 @@ export default function Intro({ onReveal, onDone }: { onReveal: () => void; onDo
           <>
             <button
               type="button"
-              aria-label="Tocca per continuare"
+              aria-label={t.intro.tapToContinue}
               onClick={proceed}
               style={{ position: "absolute", inset: 0, background: "transparent", border: 0, padding: 0, cursor: "pointer" }}
             />

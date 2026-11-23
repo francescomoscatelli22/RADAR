@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { PROVIDER_NAME, signInWithProvider, signOut, useAuth, type OAuthProvider } from "@/lib/auth";
-import { radar, useRadar } from "@/lib/store";
+import { radar, useLang, useRadar, useT } from "@/lib/store";
 import type { Stage } from "./splash/Splash";
 
 // Intro e splash (con la libreria di animazione Motion, ~75 KB compressi) servono solo aprendo l'app da "/":
@@ -31,6 +31,8 @@ export default function AppBoot({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { topics } = useRadar();
   const { user } = useAuth();
+  const lang = useLang();
+  const t = useT();
   const [phase, setPhase] = useState<Phase>(pathname === "/" ? "intro" : "gone");
   const [boot, setBoot] = useState<Boot>(pathname === "/" ? "loading" : "done");
   const [note, setNote] = useState<string | null>(null);
@@ -77,6 +79,11 @@ export default function AppBoot({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  // la lingua della pagina (per i lettori di schermo e il correttore) segue quella scelta dall'utente
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   // Solo in sviluppo: dentro la cornice del telefono (design/phone-preview.html) nasconde la barra di scorrimento del computer
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" && window.self !== window.top) {
@@ -101,7 +108,7 @@ export default function AppBoot({ children }: { children: ReactNode }) {
   // Google e GitHub funzionano solo se Supabase e il provider sono collegati: altrimenti lo diciamo chiaramente
   const social = async (provider: OAuthProvider) => {
     const res = await signInWithProvider(provider);
-    if (!res.ok) setNote(`${PROVIDER_NAME[provider]} arriva presto: va ancora collegato l'accesso.`);
+    if (!res.ok) setNote(t.splash.providerSoon(PROVIDER_NAME[provider]));
   };
 
   return (
