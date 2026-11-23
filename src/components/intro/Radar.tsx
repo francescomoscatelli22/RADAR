@@ -5,6 +5,7 @@ import { motion, useTransform, type MotionValue } from "motion/react";
 import type { Signal } from "@/lib/signals";
 import {
   BLIP_LIFE,
+  CARD_APPEAR,
   CARD_LIFE,
   CARD_W,
   CX,
@@ -208,10 +209,11 @@ function Sweep({ time, sweep }: { time: Time; sweep: Time }) {
   );
 }
 
-// ---------- puntini: 8 "posti" che si riempiono a rotazione ----------
-// Ogni puntino nasce al passaggio della lancetta, vive ~2 secondi e svanisce; il suo posto ospita poi il puntino seguente.
+// ---------- puntini: 12 "posti" che si riempiono a rotazione ----------
+// Ogni puntino nasce al passaggio della lancetta, vive ~6 secondi e svanisce; il suo posto ospita poi il puntino seguente.
 // Nessun puntino resta fermo: a ogni giro i puntini sono nuovi e in posti diversi.
-const BLIP_POOL = 8;
+// I posti devono essere più dei puntini vivi nello stesso momento (~6 s x 1 puntino al secondo, con un po' di margine).
+const BLIP_POOL = 12;
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 type SlotProps = { sweep: Time; data: RefObject<RadarData>; version: MotionValue<number> };
@@ -246,8 +248,8 @@ function BlipSlot({ i, sweep, data, version }: SlotProps & { i: number }) {
   const dotOpacity = useTransform(sweep, (s) => {
     const age = ageAt(s);
     if (age < 0 || age > BLIP_LIFE) return 0;
-    // si accende di colpo, si smorza piano (fosforo) e svanisce del tutto prima del giro dopo
-    return (0.12 + 0.88 * Math.exp(-age / 1.3)) * (1 - clamp01((age - (BLIP_LIFE - 0.9)) / 0.9));
+    // si accende di colpo, si smorza molto piano (fosforo) e svanisce del tutto solo dopo la chiusura della sua scheda
+    return (0.2 + 0.8 * Math.exp(-age / 2.6)) * (1 - clamp01((age - (BLIP_LIFE - 1.2)) / 1.2));
   });
   const pingScale = useTransform(sweep, (s) => 1 + 3 * easeOut(clamp01(ageAt(s) / 1.8)));
   const pingOpacity = useTransform(sweep, (s) => {
@@ -289,8 +291,8 @@ function BlipSlot({ i, sweep, data, version }: SlotProps & { i: number }) {
 
 // ---------- schede con un contenuto vero, sopra il radar ----------
 // Compaiono un attimo dopo la cattura, in un posto diverso ogni volta, collegate al loro puntino da una linea sottile
-// e dello stesso colore del puntino. Restano ~1,3 secondi.
-const CARD_POOL = 3;
+// e dello stesso colore del puntino. Restano ~4,4 secondi, UNA ALLA VOLTA: la successiva si apre solo dopo che la precedente si è chiusa.
+const CARD_POOL = 2;
 
 function CardSlot({ j, sweep, data, version }: SlotProps & { j: number }) {
   const ellAt = (s: number) => {
@@ -310,8 +312,8 @@ function CardSlot({ j, sweep, data, version }: SlotProps & { j: number }) {
   // 0 = invisibile, 1 = piena (sale di colpo con un rimbalzo e scende alla fine)
   const show = (s: number) => {
     const age = ageAt(s);
-    if (age < 0.2 || age > CARD_LIFE || !itemAt(s)) return 0;
-    return clamp01(backOut(clamp01((age - 0.2) / 0.5))) * (1 - clamp01((age - (CARD_LIFE - 0.45)) / 0.45));
+    if (age < CARD_APPEAR || age > CARD_LIFE || !itemAt(s)) return 0;
+    return clamp01(backOut(clamp01((age - CARD_APPEAR) / 0.5))) * (1 - clamp01((age - (CARD_LIFE - 0.45)) / 0.45));
   };
 
   const x = useTransform(sweep, (s) => {

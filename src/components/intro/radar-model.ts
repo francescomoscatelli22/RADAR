@@ -3,8 +3,9 @@ import type { Signal, SignalKind } from "@/lib/signals";
   Il "modello" dell'intro radar: tutti i numeri e i tempi, senza grafica.
 
   La lancetta gira SENZA MAI FERMARSI, con calma: un giro ogni 5 secondi. Ogni giro:
-  - fa apparire 5 puntini NUOVI in posti diversi (nascono al passaggio della lancetta e poi svaniscono piano: non restano fermi);
-  - due dei 5 puntini mostrano un contenuto vero (una "scheda" dello stesso colore del puntino, in un posto diverso).
+  - fa apparire 5 puntini NUOVI in posti diversi (nascono al passaggio della lancetta e poi svaniscono molto piano, in ~6 s);
+  - circa uno al giro mostra un contenuto vero (una "scheda" dello stesso colore del puntino, in un posto diverso, ~4,4 s),
+    una scheda alla volta: la successiva si apre solo dopo la chiusura della precedente.
 
   Si lavora con un "orologio della lancetta" (`sweep`, in secondi): coincide con l'orologio dell'intro (`time`)
   finché dura il caricamento, poi continua da solo (vedi Intro.tsx). Da lì si ricava tutto, anche all'infinito:
@@ -22,8 +23,10 @@ export const START_ANGLE = 340; // gradi, in senso orario da "ore 12"
 export const LAP_SECONDS = 5; // un giro = 5 secondi
 export const SPEED = 360 / LAP_SECONDS; // gradi al secondo
 export const PER_LAP = 5; // puntini nuovi a ogni giro
-export const BLIP_LIFE = 3.2; // secondi di vita di un puntino prima di sparire del tutto
-export const CARD_LIFE = 2.4; // secondi di vita di una scheda
+export const BLIP_LIFE = 6; // secondi di vita di un puntino prima di sparire del tutto (resta acceso finché c'è la sua scheda)
+export const CARD_APPEAR = 0.2; // la scheda compare un attimo dopo la cattura del puntino
+export const CARD_LIFE = 4.6; // secondi dalla cattura alla chiusura completa della scheda (visibile ~4,4 s)
+export const CARD_GAP = 0.5; // pausa minima tra la chiusura di una scheda e l'apertura della successiva
 
 /** Gradi percorsi dalla lancetta dal momento in cui parte (cresce senza limite: la lancetta non si ferma). */
 export function sweepDist(s: number) {
@@ -104,22 +107,54 @@ export function blipNow(s: number) {
   return n * PER_LAP + count - 1;
 }
 
-// i puntini che mostrano anche un contenuto vero: il primo e il quarto di ogni giro
-const LABELED_K = [0, 3] as const;
+// ---------- i puntini che mostrano anche un contenuto vero (le "schede") ----------
+// Una scheda alla volta: la scheda successiva si apre solo dopo che la precedente si è chiusa (più una breve pausa).
+// La scheda successiva è il primo puntino che la lancetta cattura DOPO la chiusura della precedente (più una breve pausa).
+// La lista si costruisce in ordine, una scheda dopo l'altra, quindi è identica ovunque e non dipende da quando la si guarda.
+const cardList: Geo[] = [];
+const cardIndexByBlip = new Map<number, number>();
+let cardSearchLap = 0; // da quale giro cercare il prossimo puntino
+let cardLastEnd = -Infinity; // secondo in cui si chiude l'ultima scheda scelta
 
-/** Il puntino del "contenuto" numero `ell` (2 per giro). */
-export function labeledGeo(ell: number): Geo {
-  const n = Math.floor(ell / 2);
-  return lapBlips(n)[LABELED_K[ell - n * 2]];
+function addNextCard() {
+  const from = cardLastEnd + CARD_GAP - CARD_APPEAR; // la cattura deve avvenire almeno da qui in poi
+  for (;;) {
+    const pick = lapBlips(cardSearchLap).find((b) => b.tc >= from);
+    if (pick) {
+      cardIndexByBlip.set(pick.g, cardList.length);
+      cardList.push(pick);
+      cardLastEnd = pick.tc + CARD_LIFE;
+      return;
+    }
+    cardSearchLap++;
+  }
 }
 
-/** Numero dell'ultimo contenuto già comparso al secondo s (-1 se nessuno). */
+/** Fa in modo che la lista contenga tutte le schede catturate fino alla fine del giro `lap`. */
+function extendCards(lap: number) {
+  while (cardList.length === 0 || cardList[cardList.length - 1].n <= lap) addNextCard();
+}
+
+/** Il puntino della scheda numero `ell`. */
+export function labeledGeo(ell: number): Geo {
+  while (cardList.length <= ell) addNextCard();
+  return cardList[ell];
+}
+
+/** Numero dell'ultima scheda già comparsa al secondo s (-1 se nessuna). */
 export function labeledNow(s: number) {
   if (s < SWEEP_START) return -1;
-  const n = lapIndex(s);
-  let count = 0;
-  for (const k of LABELED_K) if (lapBlips(n)[k].tc <= s) count++;
-  return n * 2 + count - 1;
+  extendCards(lapIndex(s));
+  let i = cardList.length - 1;
+  while (i >= 0 && cardList[i].tc > s) i--;
+  return i;
+}
+
+/** Numero della scheda del puntino g (-1 se quel puntino non ha scheda). */
+function cardIndexOfBlip(g: number) {
+  if (g < 0) return -1;
+  extendCards(Math.floor(g / PER_LAP));
+  return cardIndexByBlip.get(g) ?? -1;
 }
 
 // ---------- colori e contenuti veri ----------
@@ -139,15 +174,17 @@ export function interleave(items: Signal[]): Signal[] {
   return out;
 }
 
-/** Formato (quindi colore) del puntino g: segue i contenuti veri, o ruota sui formati se non ce ne sono. */
+/** Formato (quindi colore) del puntino g: se ha una scheda, il colore della scheda; altrimenti ruota sui formati. */
 export function kindOf(g: number, pool: Signal[]): SignalKind {
+  const ell = cardIndexOfBlip(g);
+  if (ell >= 0 && pool.length > 0) return pool[ell % pool.length].kind;
   return pool.length > 0 ? pool[((g % pool.length) + pool.length) % pool.length].kind : KIND_ORDER[((g % KIND_ORDER.length) + KIND_ORDER.length) % KIND_ORDER.length];
 }
 
-/** Il contenuto vero collegato al contenuto numero `ell` (il puntino con lo stesso g ha lo stesso colore). */
+/** Il contenuto vero della scheda numero `ell` (il suo puntino ha lo stesso colore). */
 export function itemOf(ell: number, pool: Signal[]): Signal | undefined {
-  if (pool.length === 0) return undefined;
-  return pool[labeledGeo(ell).g % pool.length];
+  if (pool.length === 0 || ell < 0) return undefined;
+  return pool[ell % pool.length];
 }
 
 // schede sopra il radar
@@ -161,24 +198,18 @@ export function cardHeight(item?: Signal) {
   const lines = item ? Math.min(CARD_MAX_LINES, Math.max(1, Math.ceil(item.title.length / CARD_CHARS))) : 1;
   return 4 + 16 + 12 + 3 + lines * CARD_LINE; // bordo + margini + intestazione + spazio + righe
 }
-// Le schede non si sovrappongono MAI: due schede consecutive possono essere visibili insieme (una compare mentre l'altra
-// sta sparendo), quindi stanno in due fasce diverse dello schermo. Le schede pari stanno SOPRA (fascia alta, anche con
-// 5 righe di titolo finiscono prima di y=430), quelle dispari SOTTO (partono da y=448). Dentro la fascia si alternano
-// sinistra e destra, così cambiano posto a ogni giro.
-const UPPER = [
+// Le schede compaiono una alla volta (mai due insieme), quindi hanno 4 posti che si alternano alto/basso e sinistra/destra:
+// la scheda cambia posto a ogni apparizione. Quelle in alto finiscono prima di y=430, quelle in basso partono da y=448.
+const SLOTS = [
   { left: 14, top: 262 },
-  { left: 126, top: 300 },
-] as const;
-const LOWER = [
   { left: 126, top: 448 },
+  { left: 126, top: 300 },
   { left: 14, top: 470 },
 ] as const;
 
-/** Posto della scheda `ell`: fascia alta se è pari, bassa se è dispari; mai sopra al suo stesso puntino. */
+/** Posto della scheda `ell`: ruota sui 4 posti; mai sopra al suo stesso puntino. */
 export function cardSlot(ell: number, height: number) {
-  const zone = ell % 2 === 0 ? UPPER : LOWER;
-  const side = Math.floor(ell / 2) % 2;
-  const order = [zone[side], zone[1 - side]];
+  const order = [0, 1, 2, 3].map((i) => SLOTS[(ell + i) % SLOTS.length]);
   const b = labeledGeo(ell);
   const px = CX + b.x;
   const py = CY + b.y;
