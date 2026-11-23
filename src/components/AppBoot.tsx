@@ -20,9 +20,8 @@ const AUTH_PAGES = ["/accedi", "/registrati"];
 /**
  * Apertura di Radar. Si vede solo aprendo l'app dalla home ("/").
  *  0. caricamento: poster giallo animato con la barra, poi lo strappo a strisce scopre la schermata iniziale
- *  1. intro: animazione radar in loop, senza fine, finché l'utente non tocca lo schermo
- *  2. menu: compaiono i pulsanti (Accedi, Registrati, Continua con Google, Continua con GitHub)
- *  3. leaving: scelta una pagina, il foro circolare si apre e la scopre
+ *  1. menu: lo strappo scopre direttamente la schermata con i pulsanti (Accedi, Registrati, Continua con Google, Continua con GitHub)
+ *  2. leaving: scelta una pagina, il foro circolare si apre e la scopre
  * Chi ha già scelto gli argomenti (o ha un account) non vede la schermata iniziale: lo strappo scopre subito il feed.
  * Il layout resta montato tra le pagine, quindi non ricompare finché non si ricarica l'app.
  */
@@ -33,7 +32,9 @@ export default function AppBoot({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const lang = useLang();
   const t = useT();
-  const [phase, setPhase] = useState<Phase>(pathname === "/" ? "intro" : "gone");
+  // Lo splash nasce già in fase "menu": "Tap to continue" dell'intro porta dritto ai pulsanti di accesso
+  // (la vecchia fase "intro" con "Tap to sign in" è stata tolta il 23/11).
+  const [phase, setPhase] = useState<Phase>(pathname === "/" ? "menu" : "gone");
   const [boot, setBoot] = useState<Boot>(pathname === "/" ? "loading" : "done");
   const [note, setNote] = useState<string | null>(null);
 
