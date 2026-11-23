@@ -68,6 +68,9 @@ export default function Profile() {
           <div className="skeleton h-12" aria-hidden="true" />
         ) : user ? (
           <>
+            {typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name && (
+              <p className="font-display text-xl font-extrabold leading-tight">{user.user_metadata.full_name}</p>
+            )}
             <p className="font-display text-lg font-extrabold">{user.email}</p>
             <p className="mt-1 text-[15px] leading-snug text-cream-2">
               {t.accountSynced}

@@ -6,7 +6,9 @@ import { isLang } from "@/lib/languages";
 import { attachTranslations } from "@/lib/server/translate";
 
 /*
-  Dati VERI per l'intro: gli ultimi contenuti raccolti da Radar per ogni formato (le schede sul radar).
+  Dati VERI per l'intro: contenuti raccolti da Radar tra i più recenti di ogni formato (le schede sul radar).
+  A ogni apertura se ne sceglie un gruppo diverso (a sorte, tra quelli recenti), così le schede non sono sempre le stesse.
+  Mai contenuti inventati: se il database non risponde non ci sono schede.
   Il database ha la sicurezza a livello di riga (RLS) attiva e nessuna regola di lettura,
   quindi il browser non può leggerlo da solo: lo legge questo server con la chiave di servizio
   (che non lascia mai il server) e restituisce solo titoli, fonti e numeri.
@@ -86,26 +88,30 @@ export async function GET(request: Request) {
       .limit(n);
 
   const [video, articles, thread, release, podcast] = await Promise.all([
-    latest("youtube", 8),
-    latest("article", 12),
-    latest("hn", 8),
-    latest("github", 8),
-    latest("podcast", 8),
+    latest("youtube", 24),
+    latest("article", 40),
+    latest("hn", 24),
+    latest("github", 16),
+    latest("podcast", 16),
   ]);
 
   if ([video, articles, thread, release, podcast].every((r) => r.error)) {
     return Response.json({ error: "Lettura non riuscita" }, { status: 502 });
   }
 
-  // Gli ultimi contenuti veri in ordine cronologico, dal più recente: si mescolano tutti i
-  // formati e si prendono i primi, al massimo 2 per formato così le schede restano varie.
+  // Contenuti veri e recenti di tutti i formati: si mescolano a sorte e se ne prendono al massimo 2 per formato,
+  // così le schede sono varie e cambiano a ogni apertura (non sono sempre i soliti 10 ultimi).
   const pool: { kind: SignalKind; row: Row }[] = [
     ...((video.data as Row[] | null) ?? []).map((row) => ({ kind: "video" as const, row })),
     ...((articles.data as Row[] | null) ?? []).map((row) => ({ kind: "article" as const, row })),
     ...((thread.data as Row[] | null) ?? []).map((row) => ({ kind: "thread" as const, row })),
     ...((release.data as Row[] | null) ?? []).map((row) => ({ kind: "release" as const, row })),
     ...((podcast.data as Row[] | null) ?? []).map((row) => ({ kind: "podcast" as const, row })),
-  ].sort((a, b) => new Date(b.row.published_at).getTime() - new Date(a.row.published_at).getTime());
+  ];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
 
   const perKind: Partial<Record<SignalKind, number>> = {};
   const picked: { kind: SignalKind; row: Row; stub: FeedItem }[] = [];

@@ -16,6 +16,7 @@ export type Follow = { ids: string[]; name: string; platform: Platform };
 export type RadarData = {
   lang: Lang | null; // lingua scelta; null = non ancora scelta (si usa l'inglese, la lingua di base)
   topics: string[] | null; // null = la scelta degli argomenti non è ancora stata fatta
+  role: string | null; // "chi sei" (es. "student", "designer"): un dato a parte, NON cambia gli argomenti scelti
   follows: Follow[];
   saved: FeedItem[]; // copie complete: si rileggono anche offline
   updatedAt: number; // serve alla sincronizzazione per capire quale copia è più recente
@@ -26,7 +27,7 @@ export type RadarState = RadarData & { ready: boolean };
 const KEY = "radar:v1";
 const MAX_SAVED = 300;
 
-const EMPTY: RadarData = { lang: null, topics: null, follows: [], saved: [], updatedAt: 0 };
+const EMPTY: RadarData = { lang: null, topics: null, role: null, follows: [], saved: [], updatedAt: 0 };
 // sul server (e durante l'idratazione) l'archivio non c'è ancora: ready=false
 const SERVER: RadarState = { ...EMPTY, ready: false };
 
@@ -42,6 +43,7 @@ function load(): RadarState {
         ready: true,
         lang: isLang(d.lang) ? d.lang : null,
         topics: Array.isArray(d.topics) ? d.topics : null,
+        role: typeof d.role === "string" ? d.role : null,
         follows: Array.isArray(d.follows) ? d.follows : [],
         saved: Array.isArray(d.saved) ? d.saved : [],
         updatedAt: typeof d.updatedAt === "number" ? d.updatedAt : 0,
@@ -117,6 +119,9 @@ export const radar = {
   },
   setLang(lang: Lang) {
     commit({ lang });
+  },
+  setRole(role: string | null) {
+    commit({ role });
   },
   isFollowing(sourceId: string) {
     return getState().follows.some((f) => f.ids.includes(sourceId));

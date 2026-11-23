@@ -1,69 +1,23 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import { authErrorMessage, PROVIDER_NAME, signInWithProvider, useAuth, type OAuthProvider } from "@/lib/auth";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { useLang, useRadar, useT } from "@/lib/store";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import BrandIcon from "@/components/ui/BrandIcon";
-import CodeRain from "@/components/splash/CodeRain";
+import { CodeBackdrop, CTA_DISABLED, FIELD, LABEL, RadarBackdrop, useVariants } from "./shared";
 
 type Mode = "login" | "signup";
 
 // da una pagina si passa all'altra (i testi stanno in lib/i18n.ts)
 const SWITCH_HREF = { login: "/registrati", signup: "/accedi" } as const;
 
-// campo zine: al tocco il bordo diventa giallo e compare l'ombra dura gialla (si vede bene dove stai scrivendo)
-const FIELD =
-  "h-12 w-full border-[3px] border-cream bg-surface px-3 font-display text-base text-cream outline-none placeholder:text-cream-2/70 transition-[border-color,box-shadow] duration-150 focus:border-signal focus:shadow-[4px_4px_0_var(--color-signal)] aria-[invalid=true]:border-accent disabled:opacity-60 motion-reduce:transition-none";
-
-const LABEL = "mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-cream-2";
-
-// pulsante principale disattivato: grigio pieno invece del giallo "sporco" a metà trasparenza
-const CTA_DISABLED = "disabled:opacity-100 disabled:border-cream/25 disabled:bg-surface-2 disabled:text-cream-2 disabled:shadow-none";
-
-/* ---------- animazioni (Motion) ----------
-   Un solo "regista": la pagina fa entrare i blocchi uno dopo l'altro (60 ms di distanza),
-   ogni blocco sale di poco con una molla morbida. Con "Riduci movimento" solo dissolvenza. */
-function useVariants() {
-  const reduce = useReducedMotion();
-  return useMemo(() => {
-    const group: Variants = {
-      hidden: {},
-      show: { transition: { staggerChildren: reduce ? 0 : 0.06, delayChildren: reduce ? 0 : 0.08 } },
-    };
-    const item: Variants = reduce
-      ? { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.2 } } }
-      : {
-          hidden: { opacity: 0, y: 18 },
-          show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
-        };
-    // ogni parola del titolo sale da dietro un "taglio" invisibile
-    const word: Variants = reduce
-      ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
-      : { hidden: { y: "105%" }, show: { y: "0%", transition: { type: "spring", stiffness: 260, damping: 26 } } };
-    // l'adesivo si attacca con un piccolo rimbalzo
-    const sticker: Variants = reduce
-      ? { hidden: { opacity: 0 }, show: { opacity: 1, rotate: 6 } }
-      : {
-          hidden: { opacity: 0, scale: 1.8, rotate: -20 },
-          show: { opacity: 1, scale: 1, rotate: 6, transition: { type: "spring", stiffness: 420, damping: 14, delay: 0.45 } },
-        };
-    // il sottotitolo si "scrive" una lettera alla volta, dopo il titolo
-    const typeGroup: Variants = {
-      hidden: {},
-      show: { transition: { staggerChildren: reduce ? 0 : 0.028, delayChildren: reduce ? 0 : 0.55 } },
-    };
-    const char: Variants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0 } } };
-    return { reduce, group, item, word, sticker, typeGroup, char };
-  }, [reduce]);
-}
-
-/** Modulo di accesso e di registrazione (email e password, più Google e GitHub). */
+/** Modulo di accesso (email e password, più Google e GitHub). La registrazione è a step: vedi SignupWizard. */
 export default function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const { configured } = useAuth();
@@ -126,35 +80,24 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col overflow-hidden px-4"
       style={{ paddingTop: "calc(var(--safe-top) + 12px)", paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
     >
-      {/* codice che scorre piano sullo sfondo, lo stesso dell'intro (ferma con "Riduci movimento") */}
-      {!v.reduce && (
-        <div aria-hidden="true" className="splash-dotlayer pointer-events-none" style={{ containerType: "size" }}>
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              ["--u" as string]: "min(calc(100cqw / 390), calc(100cqh / 844))",
-            }}
-          >
-            <CodeRain />
-          </div>
-        </div>
-      )}
+      <CodeBackdrop reduce={Boolean(v.reduce)} />
       <RadarBackdrop still={Boolean(v.reduce)} />
 
       {/* tre spazi elastici uguali: titolo, modulo e piede si dividono l'altezza della pagina */}
       <div aria-hidden className="min-h-4 flex-1" />
 
       <header className="relative">
-        <motion.div variants={v.item} className="flex items-center gap-2">
-          {/* il trattino "respira" come un segnale */}
+        <motion.div variants={v.item} className="flex flex-col items-start gap-2">
+          {/* il trattino "respira" come un segnale: sta SOPRA la scritta (vale per Accedi e Registrati, stesso modulo) */}
           <motion.span
             className="h-[3px] w-6 origin-left bg-accent"
             animate={v.reduce ? undefined : { scaleX: [1, 1.8, 1] }}
             transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity }}
           />
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{c.eyebrow}</span>
-          <span aria-hidden="true" className="ruler w-20 text-cream-2/50" />
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{c.eyebrow}</span>
+            <span aria-hidden="true" className="ruler w-20 text-cream-2/50" />
+          </div>
         </motion.div>
 
         <h1 aria-label={c.title} className="mt-2 font-title text-[clamp(34px,11.5vw,48px)] font-black leading-[1.02] tracking-tight">
@@ -386,46 +329,4 @@ function TitleWords({ text, word, still }: { text: string; word: Variants; still
       </motion.span>{" "}
     </span>
   ));
-}
-
-/** Anelli del radar che girano piano dietro il titolo: il segno di Raidar, molto in sottofondo. */
-function RadarBackdrop({ still }: { still: boolean }) {
-  return (
-    <motion.div
-      aria-hidden
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
-      // tutto dentro lo schermo: prima metà radar era tagliata e il fascio "spariva" a metà giro
-      className="pointer-events-none absolute right-3 top-16 size-[min(260px,62vw)]"
-    >
-      <svg viewBox="0 0 300 300" className="absolute inset-0 size-full">
-        {[148, 110, 72, 34].map((r) => (
-          <circle key={r} cx="150" cy="150" r={r} fill="none" stroke="var(--color-cream)" strokeOpacity="0.09" strokeWidth="2" />
-        ))}
-        <line x1="150" y1="2" x2="150" y2="298" stroke="var(--color-cream)" strokeOpacity="0.06" strokeWidth="2" />
-        <line x1="2" y1="150" x2="298" y2="150" stroke="var(--color-cream)" strokeOpacity="0.06" strokeWidth="2" />
-      </svg>
-      {/* fascio che ruota: un giro completo ogni 2,8 s, con una linea netta sul bordo che "spazza" */}
-      <motion.div
-        className="absolute inset-0 rounded-full"
-        style={{ background: "conic-gradient(from 0deg, transparent 0deg, transparent 280deg, rgb(255 210 63 / 0.28) 359deg, rgb(255 210 63 / 0.7) 360deg)" }}
-        animate={still ? undefined : { rotate: 360 }}
-        transition={{ duration: 2.8, ease: "linear", repeat: Infinity }}
-      />
-      {/* due "segnali" che lampeggiano (posizioni in % così seguono la misura del radar) */}
-      {[
-        { x: "29%", y: "37%", d: 0.6 },
-        { x: "65%", y: "23%", d: 1.9 },
-      ].map((b) => (
-        <motion.span
-          key={b.x}
-          className="absolute size-2 rounded-full bg-accent"
-          style={{ left: b.x, top: b.y }}
-          animate={still ? { opacity: 0.5 } : { opacity: [0, 1, 0], scale: [0.6, 1.4, 0.6] }}
-          transition={{ duration: 1.4, delay: b.d, repeat: Infinity, repeatDelay: 1.4 }}
-        />
-      ))}
-    </motion.div>
-  );
 }

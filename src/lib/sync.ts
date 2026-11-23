@@ -77,12 +77,13 @@ export function startSync(userId: string) {
         radar.replace({
           lang: row.data.lang ?? local.lang, // gli account creati prima della lingua non hanno il campo: si tiene quella del dispositivo
           topics: row.data.topics ?? null,
+          role: row.data.role ?? local.role, // gli account creati prima del ruolo non hanno il campo
           follows: row.data.follows ?? [],
           saved: row.data.saved ?? [],
           updatedAt: row.updated_at,
         });
         applyingRemote = false;
-      } else if (local.lang !== null || local.topics !== null || local.follows.length || local.saved.length) {
+      } else if (local.lang !== null || local.topics !== null || local.role !== null || local.follows.length || local.saved.length) {
         await push();
       }
     } catch {
