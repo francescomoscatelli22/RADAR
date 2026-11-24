@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import CodeRain from "@/components/splash/CodeRain";
+import Icon from "@/components/ui/Icon";
 
 /*
   Pezzi in comune tra Accedi (AuthForm) e la registrazione a step (SignupWizard):
@@ -53,6 +54,165 @@ export function useVariants() {
     const char: Variants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0 } } };
     return { reduce, group, item, word, sticker, typeGroup, char };
   }, [reduce]);
+}
+
+/* ---------- testata animata (Accedi e ogni step della registrazione) ----------
+   Trattino che respira, titolo a parole che salgono con l'onda di colore sulle lettere,
+   frase che si scrive con il cursore, adesivo che si attacca e dondola.
+   Va dentro un contenitore con le varianti `group` di useVariants (initial="hidden" animate="show"). */
+export function AuthHeader({
+  eyebrow,
+  title,
+  accent,
+  sticker,
+  className = "",
+}: {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  sticker: string;
+  className?: string;
+}) {
+  const v = useVariants();
+  return (
+    <header className={`relative ${className}`}>
+      <motion.div variants={v.item} className="flex flex-col items-start gap-2">
+        {/* il trattino "respira" come un segnale: sta SOPRA la scritta */}
+        <motion.span
+          className="h-[3px] w-6 origin-left bg-accent"
+          animate={v.reduce ? undefined : { scaleX: [1, 1.8, 1] }}
+          transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity }}
+        />
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{eyebrow}</span>
+          <span aria-hidden="true" className="ruler w-20 text-cream-2/50" />
+        </div>
+      </motion.div>
+
+      <h1
+        aria-label={title}
+        className="mt-2 font-title text-[clamp(34px,11.5vw,48px)] font-black leading-[1.02] tracking-tight"
+      >
+        <TitleWords text={title} word={v.word} still={Boolean(v.reduce)} />
+      </h1>
+
+      <motion.p
+        aria-label={accent}
+        variants={v.typeGroup}
+        className="mt-2 font-accent text-xl italic leading-snug text-cream-2"
+      >
+        {Array.from(accent).map((ch, i) => (
+          <motion.span key={i} aria-hidden variants={v.char}>
+            {ch}
+          </motion.span>
+        ))}
+        {/* cursore: compare quando la frase è scritta, poi lampeggia */}
+        {!v.reduce && (
+          <motion.span aria-hidden variants={v.char} className="ml-0.5 inline-block">
+            <motion.span
+              className="inline-block h-[0.9em] w-[2px] translate-y-[0.1em] bg-signal"
+              animate={{ opacity: [1, 1, 0, 0] }}
+              transition={{
+                duration: 1,
+                times: [0, 0.5, 0.5, 1],
+                repeat: Infinity,
+              }}
+            />
+          </motion.span>
+        )}
+      </motion.p>
+
+      {/* adesivo a mano, come quelli dell'intro */}
+      <motion.span
+        aria-hidden
+        variants={v.sticker}
+        className="absolute -top-3 right-0 rounded-full border-[3px] border-card-ink bg-accent px-3 py-0.5 font-marker text-[15px] text-card-ink shadow-[3px_3px_0_var(--color-card-ink)]"
+      >
+        {/* dopo essersi attaccato, l'adesivo dondola piano */}
+        <motion.span
+          className="inline-block"
+          animate={v.reduce ? undefined : { rotate: [0, -5, 3, 0], y: [0, -2, 0, 0] }}
+          transition={{
+            duration: 1.2,
+            ease: "easeInOut",
+            delay: 1.2,
+            repeat: Infinity,
+            repeatDelay: 1.8,
+          }}
+        >
+          {sticker}
+        </motion.span>
+      </motion.span>
+    </header>
+  );
+}
+
+/** Errore che "scuote la testa" (come nel login): si capisce subito che qualcosa non va. */
+export function ShakeError({
+  id,
+  children,
+  className = "mt-4 text-[15px]",
+}: {
+  id?: string;
+  children: string;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.p
+      key={children}
+      id={id}
+      role="alert"
+      initial={{ opacity: 0 }}
+      animate={reduce ? { opacity: 1 } : { opacity: 1, x: [0, -8, 8, -5, 5, 0] }}
+      transition={{ duration: 0.4 }}
+      className={`flex items-start gap-2 font-semibold text-accent ${className}`}
+    >
+      <Icon name="x" size={18} strokeWidth={3} className="mt-0.5 shrink-0" />
+      {children}
+    </motion.p>
+  );
+}
+
+/** Titolo: le parole salgono all'ingresso, poi ogni 4 s un'"onda" passa sulle lettere (come il fascio del radar). */
+function TitleWords({ text, word, still }: { text: string; word: Variants; still: boolean }) {
+  let n = 0; // indice della lettera nell'intero titolo, per far scorrere l'onda da sinistra a destra
+  return text.split(" ").map((w, i) => (
+    <Fragment key={i}>
+      {/* il "taglio" lascia un po' d'aria sopra, così l'onda non viene tagliata */}
+      <span aria-hidden className="-mt-[0.2em] inline-block overflow-hidden pb-[0.06em] pt-[0.2em] align-bottom">
+        <motion.span variants={word} className="inline-block">
+          {Array.from(w).map((ch, j) => {
+            const k = n++;
+            return (
+              <motion.span
+                key={j}
+                className="inline-block"
+                animate={
+                  still
+                    ? undefined
+                    : {
+                        y: ["0em", "-0.14em", "0em"],
+                        color: ["var(--color-cream)", "var(--color-signal)", "var(--color-cream)"],
+                      }
+                }
+                transition={{
+                  duration: 0.55,
+                  ease: "easeInOut",
+                  delay: 1.1 + k * 0.045,
+                  repeat: Infinity,
+                  repeatDelay: 3.4,
+                }}
+              >
+                {ch}
+              </motion.span>
+            );
+          })}
+        </motion.span>
+      </span>
+      {/* lo spazio sta fuori dal "taglio": dentro, in fondo a un inline-block, sparirebbe */}{" "}
+    </Fragment>
+  ));
 }
 
 /** Codice che scorre piano sullo sfondo, lo stesso dell'intro ma più tenue (ferma con "Riduci movimento"). */

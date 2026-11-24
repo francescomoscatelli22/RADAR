@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { PLATFORM_FORMAT } from "@/lib/feed";
 import type { Format } from "@/lib/feed";
 import { BRAND_PATHS } from "@/lib/brand-paths";
@@ -13,7 +14,7 @@ import Readout from "@/components/ui/Readout";
 import TopicChooser from "@/components/topics/TopicChooser";
 import RoleSelect from "@/components/topics/RoleSelect";
 import { SectionTitle } from "@/components/topics/SectionTitle";
-import { FIELD, LABEL } from "./shared";
+import { FIELD, LABEL, ShakeError, useVariants } from "./shared";
 
 /*
   I contenuti dei singoli step della registrazione. Lo stato sta tutto in SignupWizard:
@@ -22,10 +23,9 @@ import { FIELD, LABEL } from "./shared";
 
 export function FieldError({ id, children }: { id: string; children: string }) {
   return (
-    <p id={id} role="alert" className="mt-1.5 flex items-start gap-1.5 text-[14px] font-semibold text-accent">
-      <Icon name="x" size={16} strokeWidth={3} className="mt-0.5 shrink-0" />
+    <ShakeError id={id} className="mt-1.5 text-[14px]">
       {children}
-    </p>
+    </ShakeError>
   );
 }
 
@@ -48,9 +48,10 @@ export function NameStep({
   lastError?: string;
 }) {
   const n = useT().auth.wizard.name;
+  const v = useVariants();
   return (
     <div className="flex flex-col gap-4">
-      <div>
+      <motion.div variants={v.item}>
         <label htmlFor="w-first" className={LABEL}>
           {n.first}
         </label>
@@ -71,8 +72,8 @@ export function NameStep({
           className={FIELD}
         />
         {firstError && <FieldError id="w-first-err">{firstError}</FieldError>}
-      </div>
-      <div>
+      </motion.div>
+      <motion.div variants={v.item}>
         <label htmlFor="w-last" className={LABEL}>
           {n.last}
         </label>
@@ -92,7 +93,7 @@ export function NameStep({
           className={FIELD}
         />
         {lastError && <FieldError id="w-last-err">{lastError}</FieldError>}
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -110,8 +111,9 @@ export function EmailStep({
   error?: string;
 }) {
   const t = useT().auth;
+  const v = useVariants();
   return (
-    <div>
+    <motion.div variants={v.item}>
       <label htmlFor="w-email" className={LABEL}>
         {t.email}
       </label>
@@ -133,7 +135,7 @@ export function EmailStep({
         className={FIELD}
       />
       {error && <FieldError id="w-email-err">{error}</FieldError>}
-    </div>
+    </motion.div>
   );
 }
 
@@ -168,8 +170,9 @@ export function PasswordStep({
 }) {
   const t = useT().auth;
   const score = passwordScore(password);
+  const v = useVariants();
   return (
-    <div>
+    <motion.div variants={v.item}>
       <label htmlFor="w-password" className={LABEL}>
         {t.password}
       </label>
@@ -215,7 +218,7 @@ export function PasswordStep({
           {password.length > 0 ? t.wizard.password.strength[score] : ""}
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -229,11 +232,16 @@ export function TopicsStep({
   onChange: (v: string[]) => void;
   onReady: (r: boolean) => void;
 }) {
+  const v = useVariants();
   return (
     <>
-      <RoleSelect />
-      <div aria-hidden="true" className="ruler my-8 w-full text-cream/25" />
-      <TopicChooser value={value} onChange={onChange} onReady={onReady} searchId="wizard-topic-search" />
+      <motion.div variants={v.item}>
+        <RoleSelect />
+      </motion.div>
+      <motion.div variants={v.item} aria-hidden="true" className="ruler my-8 w-full text-cream/25" />
+      <motion.div variants={v.item}>
+        <TopicChooser value={value} onChange={onChange} onReady={onReady} searchId="wizard-topic-search" />
+      </motion.div>
     </>
   );
 }
@@ -261,6 +269,7 @@ export function SourcesStep({
 }) {
   const all18n = useT();
   const t = all18n.auth.wizard.sources;
+  const v = useVariants();
 
   if (failed) {
     return (
@@ -294,13 +303,15 @@ export function SourcesStep({
 
   return (
     <div>
-      <Button variant={all ? "ghost" : "secondary"} full onClick={onToggleAll} aria-pressed={all}>
-        <Icon name={all ? "x" : "check"} size={18} strokeWidth={3} />
-        {all ? t.unfollowAll : t.followAll}
-      </Button>
+      <motion.div variants={v.item}>
+        <Button variant={all ? "ghost" : "secondary"} full onClick={onToggleAll} aria-pressed={all}>
+          <Icon name={all ? "x" : "check"} size={18} strokeWidth={3} />
+          {all ? t.unfollowAll : t.followAll}
+        </Button>
+      </motion.div>
 
       {sections.map(({ area, items: orgs }) => (
-        <section key={area} className="mt-8" aria-label={all18n.topics.areas[area]}>
+        <motion.section key={area} variants={v.item} className="mt-8" aria-label={all18n.topics.areas[area]}>
           <SectionTitle>{all18n.topics.areas[area]}</SectionTitle>
           <ul className="flex flex-col gap-3">
             {orgs.map((o) => {
@@ -346,7 +357,7 @@ export function SourcesStep({
               );
             })}
           </ul>
-        </section>
+        </motion.section>
       ))}
 
       <p className="mt-6 text-center font-accent text-lg italic text-cream-2">{t.more}</p>
@@ -383,10 +394,11 @@ export function ReferralStep({
   onOther: (v: string) => void;
 }) {
   const t = useT().auth.wizard.referral;
+  const v = useVariants();
   return (
     <div className="flex flex-col gap-6">
       {REFERRAL_GROUPS.map((g) => (
-        <section key={g} aria-label={t.groups[g]}>
+        <motion.section key={g} variants={v.item} aria-label={t.groups[g]}>
           <p className="mb-3 flex items-center gap-2 text-cream-2">
             <i aria-hidden="true" className="block size-2 bg-signal" />
             <Readout>{t.groups[g]}</Readout>
@@ -432,7 +444,7 @@ export function ReferralStep({
               />
             </div>
           )}
-        </section>
+        </motion.section>
       ))}
     </div>
   );
@@ -443,10 +455,11 @@ export type ReviewRow = { key: string; label: string; value: string; step: numbe
 
 export function ReviewStep({ rows, onEdit }: { rows: ReviewRow[]; onEdit: (step: number) => void }) {
   const t = useT().auth.wizard.review;
+  const v = useVariants();
   return (
     <dl className="flex flex-col gap-3">
       {rows.map((r) => (
-        <div key={r.key} className="flex min-h-16 items-center gap-3 border-[3px] border-cream/30 bg-surface py-2 pl-4 pr-2">
+        <motion.div key={r.key} variants={v.item} className="flex min-h-16 items-center gap-3 border-[3px] border-cream/30 bg-surface py-2 pl-4 pr-2">
           <div className="min-w-0 flex-1">
             <dt className="font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2">{r.label}</dt>
             <dd className="mt-0.5 flex items-center gap-2 break-words font-display text-lg font-extrabold leading-tight">
@@ -462,7 +475,7 @@ export function ReviewStep({ rows, onEdit }: { rows: ReviewRow[]; onEdit: (step:
           >
             <Icon name="pencil" size={16} /> {t.edit}
           </button>
-        </div>
+        </motion.div>
       ))}
     </dl>
   );

@@ -3,14 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, type Variants } from "motion/react";
+import { motion } from "motion/react";
 import { authErrorMessage, PROVIDER_NAME, signInWithProvider, useAuth, type OAuthProvider } from "@/lib/auth";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { useLang, useRadar, useT } from "@/lib/store";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import BrandIcon from "@/components/ui/BrandIcon";
-import { CodeBackdrop, CTA_DISABLED, FIELD, LABEL, RadarBackdrop, useVariants } from "./shared";
+import { AuthHeader, CodeBackdrop, CTA_DISABLED, FIELD, LABEL, RadarBackdrop, useVariants } from "./shared";
 
 type Mode = "login" | "signup";
 
@@ -86,62 +86,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       {/* tre spazi elastici uguali: titolo, modulo e piede si dividono l'altezza della pagina */}
       <div aria-hidden className="min-h-4 flex-1" />
 
-      <header className="relative">
-        <motion.div variants={v.item} className="flex flex-col items-start gap-2">
-          {/* il trattino "respira" come un segnale: sta SOPRA la scritta (vale per Accedi e Registrati, stesso modulo) */}
-          <motion.span
-            className="h-[3px] w-6 origin-left bg-accent"
-            animate={v.reduce ? undefined : { scaleX: [1, 1.8, 1] }}
-            transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity }}
-          />
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{c.eyebrow}</span>
-            <span aria-hidden="true" className="ruler w-20 text-cream-2/50" />
-          </div>
-        </motion.div>
-
-        <h1 aria-label={c.title} className="mt-2 font-title text-[clamp(34px,11.5vw,48px)] font-black leading-[1.02] tracking-tight">
-          <TitleWords text={c.title} word={v.word} still={Boolean(v.reduce)} />
-        </h1>
-
-        <motion.p
-          aria-label={c.accent}
-          variants={v.typeGroup}
-          className="mt-2 font-accent text-xl italic leading-snug text-cream-2"
-        >
-          {Array.from(c.accent).map((ch, i) => (
-            <motion.span key={i} aria-hidden variants={v.char}>
-              {ch}
-            </motion.span>
-          ))}
-          {/* cursore: compare quando la frase è scritta, poi lampeggia */}
-          {!v.reduce && (
-            <motion.span aria-hidden variants={v.char} className="ml-0.5 inline-block">
-              <motion.span
-                className="inline-block h-[0.9em] w-[2px] translate-y-[0.1em] bg-signal"
-                animate={{ opacity: [1, 1, 0, 0] }}
-                transition={{ duration: 1, times: [0, 0.5, 0.5, 1], repeat: Infinity }}
-              />
-            </motion.span>
-          )}
-        </motion.p>
-
-        {/* adesivo a mano, come quelli dell'intro */}
-        <motion.span
-          aria-hidden
-          variants={v.sticker}
-          className="absolute -top-3 right-0 rounded-full border-[3px] border-card-ink bg-accent px-3 py-0.5 font-marker text-[15px] text-card-ink shadow-[3px_3px_0_var(--color-card-ink)]"
-        >
-          {/* dopo essersi attaccato, l'adesivo dondola piano */}
-          <motion.span
-            className="inline-block"
-            animate={v.reduce ? undefined : { rotate: [0, -5, 3, 0], y: [0, -2, 0, 0] }}
-            transition={{ duration: 1.2, ease: "easeInOut", delay: 1.2, repeat: Infinity, repeatDelay: 1.8 }}
-          >
-            {c.sticker}
-          </motion.span>
-        </motion.span>
-      </header>
+      <AuthHeader eyebrow={c.eyebrow} title={c.title} accent={c.accent} sticker={c.sticker} />
 
       <div aria-hidden className="min-h-6 flex-1" />
 
@@ -302,31 +247,4 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       </motion.footer>
     </motion.main>
   );
-}
-
-/* ---------- decorazioni ---------- */
-
-/** Titolo: le parole salgono all'ingresso, poi ogni 4 s un'"onda" passa sulle lettere (come il fascio del radar). */
-function TitleWords({ text, word, still }: { text: string; word: Variants; still: boolean }) {
-  let n = 0; // indice della lettera nell'intero titolo, per far scorrere l'onda da sinistra a destra
-  return text.split(" ").map((w, i) => (
-    // il "taglio" lascia un po' d'aria sopra, così l'onda non viene tagliata
-    <span key={i} aria-hidden className="-mt-[0.2em] inline-block overflow-hidden pb-[0.06em] pt-[0.2em] align-bottom">
-      <motion.span variants={word} className="inline-block">
-        {Array.from(w).map((ch, j) => {
-          const k = n++;
-          return (
-            <motion.span
-              key={j}
-              className="inline-block"
-              animate={still ? undefined : { y: ["0em", "-0.14em", "0em"], color: ["var(--color-cream)", "var(--color-signal)", "var(--color-cream)"] }}
-              transition={{ duration: 0.55, ease: "easeInOut", delay: 1.1 + k * 0.045, repeat: Infinity, repeatDelay: 3.4 }}
-            >
-              {ch}
-            </motion.span>
-          );
-        })}
-      </motion.span>{" "}
-    </span>
-  ));
 }

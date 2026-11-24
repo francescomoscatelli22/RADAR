@@ -15,7 +15,7 @@ import Button from "@/components/ui/Button";
 import BrandIcon from "@/components/ui/BrandIcon";
 import Icon from "@/components/ui/Icon";
 import { DEFAULT_TOPICS } from "@/components/topics/TopicChooser";
-import { CodeBackdrop, CTA_DISABLED, RadarBackdrop, useVariants } from "./shared";
+import { AuthHeader, CodeBackdrop, CTA_DISABLED, RadarBackdrop, ShakeError, useVariants } from "./shared";
 import {
   EmailStep,
   NameStep,
@@ -365,15 +365,9 @@ export default function SignupWizard() {
           exit="exit"
           className="relative flex-1 pb-40 pt-2"
         >
-          <header className="mb-6">
-            <div className="mb-2 flex items-center gap-2">
-              <span className="h-[3px] w-6 bg-accent" />
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{copy.eyebrow}</span>
-              <span aria-hidden="true" className="ruler w-16 text-cream-2/50" />
-            </div>
-            <h1 className="font-title text-[clamp(30px,10vw,42px)] font-black leading-[1.05] tracking-tight">{copy.title}</h1>
-            <p className="mt-2 font-accent text-xl italic leading-snug text-cream-2">{copy.accent}</p>
-          </header>
+          {/* stessa regia del login: ogni step rimonta, quindi testata e blocchi rientrano a cascata */}
+          <motion.div initial="hidden" animate="show" variants={v.group}>
+          <AuthHeader className="mb-6" eyebrow={copy.eyebrow} title={copy.title} accent={copy.accent} sticker={copy.sticker} />
 
           {step === "name" && (
             <>
@@ -386,31 +380,33 @@ export default function SignupWizard() {
                 firstError={errFirst}
                 lastError={errLast}
               />
-              <div className="my-6 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2">
+              <motion.div
+                variants={v.item}
+                className="my-6 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2"
+              >
                 <span className="ruler flex-1 text-cream/25" /> {t.auth.or} <span className="ruler flex-1 text-cream/25" />
-              </div>
+              </motion.div>
               <div className="flex flex-col gap-3">
-                <Button variant="secondary" full onClick={() => social("google")}>
-                  <BrandIcon name="google" />
-                  {t.splash.withGoogle}
-                </Button>
-                <Button variant="secondary" full onClick={() => social("github")}>
-                  <BrandIcon name="github" />
-                  {t.splash.withGithub}
-                </Button>
+                <motion.div variants={v.item}>
+                  <Button variant="secondary" full onClick={() => social("google")}>
+                    <BrandIcon name="google" />
+                    {t.splash.withGoogle}
+                  </Button>
+                </motion.div>
+                <motion.div variants={v.item}>
+                  <Button variant="secondary" full onClick={() => social("github")}>
+                    <BrandIcon name="github" />
+                    {t.splash.withGithub}
+                  </Button>
+                </motion.div>
               </div>
-              {error && step === "name" && (
-                <p role="alert" className="mt-4 flex items-start gap-2 text-[15px] font-semibold text-accent">
-                  <Icon name="x" size={18} strokeWidth={3} className="mt-0.5 shrink-0" />
-                  {error}
-                </p>
-              )}
-              <p className="mt-8 text-center text-[15px] text-cream-2">
+              {error && step === "name" && <ShakeError>{error}</ShakeError>}
+              <motion.p variants={v.item} className="mt-8 text-center text-[15px] text-cream-2">
                 {t.auth.signup.switchText}{" "}
                 <Link href="/accedi" className="font-bold text-cream underline decoration-signal decoration-2 underline-offset-4">
                   {t.auth.signup.switchLink}
                 </Link>
-              </p>
+              </motion.p>
             </>
           )}
 
@@ -446,16 +442,14 @@ export default function SignupWizard() {
           {step === "review" && (
             <>
               <ReviewStep rows={rows} onEdit={go} />
-              {error && (
-                <p role="alert" className="mt-4 flex items-start gap-2 text-[15px] font-semibold text-accent">
-                  <Icon name="x" size={18} strokeWidth={3} className="mt-0.5 shrink-0" />
-                  {error}
-                </p>
-              )}
+              {error && <ShakeError>{error}</ShakeError>}
             </>
           )}
 
-          <div className="mt-6 flex justify-center">{backButton}</div>
+          <motion.div variants={v.item} className="mt-6 flex justify-center">
+            {backButton}
+          </motion.div>
+          </motion.div>
         </motion.section>
       </AnimatePresence>
 

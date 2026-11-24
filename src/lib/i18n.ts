@@ -106,6 +106,7 @@ const en = {
       progressAria: "Sign-up progress",
       name: {
         eyebrow: "About you",
+        sticker: "hello!",
         title: "What's your name?",
         accent: "So Raidar can say hi.",
         first: "First name",
@@ -117,12 +118,14 @@ const en = {
       },
       email: {
         eyebrow: "Your email",
+        sticker: "no spam!",
         title: "Where can we reach you?",
         accent: "You'll use it to sign in.",
         error: "Check the email address: it doesn't look valid.",
       },
       password: {
         eyebrow: "Your password",
+        sticker: "top secret!",
         title: "Choose a password",
         accent: "At least 6 characters. Longer is safer.",
         error: "The password must have at least 6 characters.",
@@ -130,11 +133,13 @@ const en = {
       },
       topics: {
         eyebrow: "Your radar",
+        sticker: "pick!",
         title: "What do you want to catch?",
         accent: "Pick your topics: your feed starts here.",
       },
       sources: {
         eyebrow: "Your radar",
+        sticker: "follow!",
         title: "Who do you want to follow?",
         accent: "Official sources publish the news first.",
         empty: "No recommended sources for these topics yet. You can find more in Following.",
@@ -152,6 +157,7 @@ const en = {
       },
       referral: {
         eyebrow: "Last question",
+        sticker: "last one!",
         title: "How did you find us?",
         accent: "Tap one. It tells us where to be.",
         groups: {
@@ -180,6 +186,7 @@ const en = {
       },
       review: {
         eyebrow: "All set",
+        sticker: "go!",
         title: "Ready to go?",
         accent: "Check everything, then create your radar.",
         name: "Name",
@@ -501,6 +508,7 @@ const it: Messages = {
       progressAria: "Avanzamento della registrazione",
       name: {
         eyebrow: "Su di te",
+        sticker: "ciao!",
         title: "Come ti chiami?",
         accent: "Così Raidar può salutarti.",
         first: "Nome",
@@ -512,12 +520,14 @@ const it: Messages = {
       },
       email: {
         eyebrow: "La tua email",
+        sticker: "niente spam!",
         title: "Dove ti troviamo?",
         accent: "La userai per accedere.",
         error: "Controlla l'indirizzo email: non sembra valido.",
       },
       password: {
         eyebrow: "La tua password",
+        sticker: "top secret!",
         title: "Scegli una password",
         accent: "Almeno 6 caratteri. Più è lunga, più è sicura.",
         error: "La password deve avere almeno 6 caratteri.",
@@ -525,11 +535,13 @@ const it: Messages = {
       },
       topics: {
         eyebrow: "Il tuo radar",
+        sticker: "scegli!",
         title: "Cosa vuoi captare?",
         accent: "Scegli gli argomenti: il tuo feed parte da qui.",
       },
       sources: {
         eyebrow: "Il tuo radar",
+        sticker: "segui!",
         title: "Chi vuoi seguire?",
         accent: "Le fonti ufficiali pubblicano le notizie per prime.",
         empty: "Per questi argomenti non ci sono ancora fonti consigliate. Ne trovi altre in Seguiti.",
@@ -547,6 +559,7 @@ const it: Messages = {
       },
       referral: {
         eyebrow: "Ultima domanda",
+        sticker: "l'ultima!",
         title: "Come ci hai conosciuto?",
         accent: "Tocca una voce. Ci dice dove esserci.",
         groups: {
@@ -575,6 +588,7 @@ const it: Messages = {
       },
       review: {
         eyebrow: "Tutto pronto",
+        sticker: "via!",
         title: "Si parte?",
         accent: "Controlla tutto, poi crea il tuo radar.",
         name: "Nome",
