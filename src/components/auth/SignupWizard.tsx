@@ -289,7 +289,7 @@ export default function SignupWizard() {
     return (
       <main
         className="relative mx-auto flex min-h-dvh w-full max-w-[560px] flex-col justify-center px-4"
-        style={{ paddingTop: "calc(var(--safe-top) + 12px)", paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
+        style={{ paddingTop: "var(--top-pad)", paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
       >
         <p className="border-[3px] border-signal bg-surface p-4 text-[15px] leading-snug" role="note">
           <strong className="font-display text-base">{t.auth.offBold}</strong>
@@ -328,7 +328,7 @@ export default function SignupWizard() {
     return (
       <main
         className="relative mx-auto flex min-h-dvh w-full max-w-[560px] flex-col justify-center px-4"
-        style={{ paddingTop: "calc(var(--safe-top) + 12px)", paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
+        style={{ paddingTop: "var(--top-pad)", paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
       >
         <div className="hud-corners relative border-[3px] border-cream bg-surface p-6 shadow-zine" role="status">
           <Icon name="sparkle" size={32} className="mb-3 text-signal" />
@@ -365,8 +365,8 @@ export default function SignupWizard() {
       onKeyDown={onKeyDown}
       noValidate
       className="relative mx-auto flex min-h-dvh w-full max-w-[560px] flex-col overflow-hidden px-4"
-      // la barra di avanzamento non deve finire sotto la Dynamic Island: almeno 44px liberi anche dove non c'è safe-area (anteprima, browser)
-      style={{ paddingTop: "calc(max(var(--safe-top), 44px) + 12px)" }}
+      // niente sotto la Dynamic Island né nella fascia sfocata di iOS 26: vedi --top-pad in tokens.css
+      style={{ paddingTop: "var(--top-pad)" }}
     >
       <CodeBackdrop reduce={reduce} />
       {i < INDEX.topics || step === "review" ? <RadarBackdrop still={reduce} /> : null}

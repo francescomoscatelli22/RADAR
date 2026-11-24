@@ -41,7 +41,7 @@ export default function TopicPicker() {
     <div
       className="relative mx-auto flex min-h-dvh w-full max-w-[560px] flex-col overflow-hidden px-4"
       // almeno 44px liberi sotto la Dynamic Island anche dove non c'è safe-area (anteprima, browser)
-      style={{ paddingTop: "calc(max(var(--safe-top), 44px) + 12px)" }}
+      style={{ paddingTop: "var(--top-pad)" }}
     >
       <CodeBackdrop reduce={reduce} />
 

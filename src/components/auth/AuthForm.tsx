@@ -78,7 +78,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       animate="show"
       variants={v.group}
       className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col overflow-hidden px-4"
-      style={{ paddingTop: "calc(var(--safe-top) + 12px)", paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
+      style={{ paddingTop: "var(--top-pad)", paddingBottom: "calc(var(--safe-bottom) + 12px)" }}
     >
       <CodeBackdrop reduce={Boolean(v.reduce)} />
       <RadarBackdrop still={Boolean(v.reduce)} />
