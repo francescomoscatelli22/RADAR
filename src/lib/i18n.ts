@@ -49,6 +49,13 @@ const en = {
     hnThread: "HACKER NEWS · THREAD",
   },
 
+  wip: {
+    eyebrow: "Raidar",
+    title: "Work in progress",
+    accent: "Your feed is on the radar.",
+    sticker: "soon!",
+  },
+
   auth: {
     login: {
       eyebrow: "Sign in",
@@ -449,6 +456,13 @@ const it: Messages = {
     sticker: { new: "NUOVO!", read: "LEGGI!", hot: "HOT", onAir: "ON AIR" },
     points: "PUNTI",
     hnThread: "HACKER NEWS · THREAD",
+  },
+
+  wip: {
+    eyebrow: "Raidar",
+    title: "Work in progress",
+    accent: "Il tuo feed è sul radar.",
+    sticker: "presto!",
   },
 
   auth: {
