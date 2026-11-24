@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "motion/react";
 import { PLATFORM_FORMAT } from "@/lib/feed";
 import type { Format } from "@/lib/feed";
@@ -13,7 +14,6 @@ import PixelBar from "@/components/ui/PixelBar";
 import Readout from "@/components/ui/Readout";
 import TopicChooser from "@/components/topics/TopicChooser";
 import RoleSelect from "@/components/topics/RoleSelect";
-import { SectionTitle } from "@/components/topics/SectionTitle";
 import { FIELD, LABEL, ShakeError, useVariants } from "./shared";
 
 /*
@@ -203,8 +203,8 @@ export function PasswordStep({
       {error && <FieldError id="w-password-err">{error}</FieldError>}
 
       {/* forza: 4 tacche + parola (la parola serve a chi non distingue i colori) */}
-      <div className="mt-4 flex items-center gap-3" aria-live="polite">
-        <div className="flex flex-1 gap-1.5" aria-hidden="true">
+      <div className="mt-4" aria-live="polite">
+        <div className="flex gap-1.5" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
             <span
               key={i}
@@ -214,7 +214,8 @@ export function PasswordStep({
             />
           ))}
         </div>
-        <span className="min-w-24 text-right font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2">
+        {/* la parola sta sotto le tacche, che così occupano tutta la larghezza del campo; l'altezza fissa evita salti quando compare */}
+        <span className="mt-2 block h-4 text-right font-mono text-[11px] font-bold uppercase leading-4 tracking-wide text-cream-2">
           {password.length > 0 ? t.wizard.password.strength[score] : ""}
         </span>
       </div>
@@ -270,6 +271,7 @@ export function SourcesStep({
   const all18n = useT();
   const t = all18n.auth.wizard.sources;
   const v = useVariants();
+  const [openArea, setOpenArea] = useState<string | null>(null);
 
   if (failed) {
     return (
@@ -310,9 +312,36 @@ export function SourcesStep({
         </Button>
       </motion.div>
 
-      {sections.map(({ area, items: orgs }) => (
-        <motion.section key={area} variants={v.item} className="mt-8" aria-label={all18n.topics.areas[area]}>
-          <SectionTitle>{all18n.topics.areas[area]}</SectionTitle>
+      {/* una tendina per area, tutte chiuse: le fonti compaiono solo toccando l'area (una alla volta) */}
+      {sections.map(({ area, items: orgs }, idx) => {
+        const open = area === openArea;
+        const picked = orgs.filter((o) => selected.has(o.id)).length;
+        return (
+        <motion.section key={area} variants={v.item} className={idx === 0 ? "mt-6" : "mt-3"}>
+          <button
+            type="button"
+            onClick={() => setOpenArea(open ? null : area)}
+            aria-expanded={open}
+            aria-controls={`sources-${area}`}
+            className={`flex min-h-[64px] w-full items-center gap-3 border-[3px] border-cream px-4 py-2 text-left transition-colors duration-150 motion-reduce:transition-none ${open ? "bg-cream text-card-ink" : "bg-surface text-cream"}`}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-lg font-extrabold leading-tight">{all18n.topics.areas[area]}</span>
+              <span className="mt-1 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wide">
+                {picked > 0 && <span className="inline-flex min-w-6 items-center justify-center bg-signal px-1.5 py-0.5 text-card-ink">{picked}</span>}
+                <span className={open ? "text-card-ink/70" : "text-cream-2"}>{t.sourcesIn(orgs.length)}</span>
+              </span>
+            </span>
+            <Icon name="back" size={18} strokeWidth={3} className={`shrink-0 transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-90" : "-rotate-90"}`} />
+          </button>
+          {open && (
+          <motion.div
+            id={`sources-${area}`}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18 }}
+            className="mt-3"
+          >
           <ul className="flex flex-col gap-3">
             {orgs.map((o) => {
               const on = selected.has(o.id);
@@ -357,8 +386,11 @@ export function SourcesStep({
               );
             })}
           </ul>
+          </motion.div>
+          )}
         </motion.section>
-      ))}
+        );
+      })}
 
       <p className="mt-6 text-center font-accent text-lg italic text-cream-2">{t.more}</p>
     </div>

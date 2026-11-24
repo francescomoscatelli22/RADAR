@@ -234,7 +234,7 @@ export function CodeBackdrop({ reduce }: { reduce: boolean }) {
 }
 
 /*
-  Puntini del radar: tanti, sparsi su tutto lo schermo del radar, di colori diversi. Ognuno si accende quando la lancetta
+  Puntini del radar: cinque, sparsi su tutto lo schermo del radar, di colori diversi. Ognuno si accende quando la lancetta
   gli passa sopra e svanisce piano. Le posizioni cambiano ogni tre giri, così non sono mai sempre le stesse.
 */
 const LAP = 2.8; // secondi per un giro della lancetta (uguale all'animazione qui sotto)
@@ -242,7 +242,7 @@ const BLIP_COLORS = ["var(--color-accent)", "var(--color-signal)", "#5ee09a", "#
 type Spot = { id: number; x: number; y: number; color: string; delay: number };
 
 function makeSpots(phase: number, seed: number): Spot[] {
-  return Array.from({ length: 9 }, (_, i) => {
+  return Array.from({ length: 5 }, (_, i) => {
     const deg = Math.random() * 360; // angolo, in senso orario da "ore 12" (come la lancetta)
     const r = 0.1 + Math.sqrt(Math.random()) * 0.82; // distanza dal centro (radice: così non si affollano al centro)
     const rad = (deg * Math.PI) / 180;

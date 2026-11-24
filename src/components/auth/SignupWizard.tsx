@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, type Variants } from "motion/react";
@@ -54,8 +54,23 @@ export default function SignupWizard() {
   const v = useVariants();
   const reduce = Boolean(v.reduce);
 
+  // altezza vera della barra in basso (cambia con la safe-area e con il testo): serve a centrare "Indietro" nello spazio libero sopra la barra
+  const formRef = useRef<HTMLFormElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    const bar = barRef.current;
+    if (!form || !bar) return;
+    const sync = () => form.style.setProperty("--bar-h", `${bar.offsetHeight}px`);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(bar);
+    return () => ro.disconnect();
+  });
+
   const [i, setI] = useState(0);
-  const [dir, setDir] = useState(1);
+  // 0 = primo disegno: lo step iniziale solo si dissolve, senza scivolare di lato (poi 1 = avanti, -1 = indietro)
+  const [dir, setDir] = useState(0);
   const step = STEPS[i];
 
   const [first, setFirst] = useState("");
@@ -345,6 +360,7 @@ export default function SignupWizard() {
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
       onKeyDown={onKeyDown}
       noValidate
@@ -355,7 +371,8 @@ export default function SignupWizard() {
       <CodeBackdrop reduce={reduce} />
       {i < INDEX.topics || step === "review" ? <RadarBackdrop still={reduce} /> : null}
 
-      <AnimatePresence mode="wait" custom={dir} initial={false}>
+      {/* niente initial={false}: sul primo step bloccherebbe l'entrata a cascata e l'onda sul titolo di tutti i figli */}
+      <AnimatePresence mode="wait" custom={dir}>
         <motion.section
           key={step}
           custom={dir}
@@ -363,10 +380,13 @@ export default function SignupWizard() {
           initial="enter"
           animate="center"
           exit="exit"
-          className="relative flex-1 pb-40 pt-2"
+          // sotto il contenuto c'è esattamente l'altezza della barra fissa: "Indietro" si centra nello spazio che resta
+          className="relative flex flex-1 flex-col pt-2"
+          // negli altri step in più c'è 24px di respiro: scorrendo in fondo Indietro non resta attaccato alla barra
+          style={{ paddingBottom: step === "name" ? "var(--bar-h, 160px)" : "calc(var(--bar-h, 136px) + 24px)" }}
         >
           {/* stessa regia del login: ogni step rimonta, quindi testata e blocchi rientrano a cascata */}
-          <motion.div initial="hidden" animate="show" variants={v.group}>
+          <motion.div initial="hidden" animate="show" variants={v.group} className="flex flex-1 flex-col">
           <AuthHeader className="mb-6" eyebrow={copy.eyebrow} title={copy.title} accent={copy.accent} sticker={copy.sticker} />
 
           {step === "name" && (
@@ -446,7 +466,12 @@ export default function SignupWizard() {
             </>
           )}
 
-          <motion.div variants={v.item} className="mt-6 flex justify-center">
+          {/* primo step (contenuto lungo, poi spazio vuoto fino alla barra): Indietro si centra nello spazio libero.
+              Negli altri step sta subito sotto il contenuto, con lo stesso respiro (24px) degli altri blocchi. */}
+          <motion.div
+            variants={v.item}
+            className={step === "name" ? "flex min-h-[72px] flex-1 items-center justify-center" : "mt-6 flex justify-center"}
+          >
             {backButton}
           </motion.div>
           </motion.div>
@@ -455,6 +480,7 @@ export default function SignupWizard() {
 
       {/* barra in basso, compatta: avanzamento sul bordo · una riga di testo · una riga di pulsanti */}
       <div
+        ref={barRef}
         className="fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-cream bg-bg"
         // almeno 16px sotto i pulsanti anche dove non c'è safe-area (anteprima, browser): gli angoli tondi dello schermo non devono tagliarli
         style={{ paddingBottom: "calc(max(var(--safe-bottom), 16px) + 8px)" }}
