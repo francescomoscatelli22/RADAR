@@ -23,7 +23,7 @@ export default function WorkInProgress() {
       <CodeBackdrop reduce={Boolean(v.reduce)} />
       {/* il radar sta dentro lo stesso riquadro del titolo, così gli resta dietro come in Accedi */}
       <div className="relative">
-        <RadarBackdrop still={Boolean(v.reduce)} />
+        <RadarBackdrop still={Boolean(v.reduce)} top="64px" />
         <AuthHeader eyebrow={c.eyebrow} title={c.title} accent={c.accent} sticker={c.sticker} />
       </div>
     </motion.div>

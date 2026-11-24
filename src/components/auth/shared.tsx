@@ -286,15 +286,17 @@ function Blips({ still }: { still: boolean }) {
 }
 
 /** Anelli del radar che girano piano dietro il titolo: il segno di Raidar, molto in sottofondo. */
-export function RadarBackdrop({ still }: { still: boolean }) {
+export function RadarBackdrop({ still, top = "calc(var(--top-pad) + 8px)" }: { still: boolean; top?: string }) {
   return (
     <motion.div
       aria-hidden
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
-      // tutto dentro lo schermo: prima metà radar era tagliata e il fascio "spariva" a metà giro
-      className="pointer-events-none absolute right-3 top-16 size-[min(260px,62vw)]"
+      // tutto dentro lo schermo: prima metà radar era tagliata e il fascio "spariva" a metà giro.
+      // Di norma sta agganciato al margine alto (--top-pad), così segue la testata su ogni modello di telefono
+      className="pointer-events-none absolute right-3 size-[min(260px,62vw)]"
+      style={{ top }}
     >
       <svg viewBox="0 0 300 300" className="absolute inset-0 size-full">
         {[148, 110, 72, 34].map((r) => (

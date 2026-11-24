@@ -28,6 +28,12 @@ body {
   display: none;
 }
 /* anteprima con la cornice del telefono (solo sviluppo, vedi AppBoot): su un telefono vero la barra di scorrimento non si vede */
+/* l'iframe non conosce i margini di sicurezza (env() vale 0): qui si simulano quelli dell'iPhone 17 (isola 62px, barra Home 34px),
+   così l'anteprima e il telefono vero impaginano allo stesso modo */
+html.in-phone-frame {
+  --safe-top: 62px;
+  --safe-bottom: 34px;
+}
 html.in-phone-frame,
 html.in-phone-frame body {
   scrollbar-width: none;
@@ -274,3 +280,4 @@ html.in-phone-frame body::-webkit-scrollbar {
     scroll-behavior: auto !important;
   }
 }
+

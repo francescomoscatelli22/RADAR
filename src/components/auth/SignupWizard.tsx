@@ -387,7 +387,7 @@ export default function SignupWizard() {
         >
           {/* stessa regia del login: ogni step rimonta, quindi testata e blocchi rientrano a cascata */}
           <motion.div initial="hidden" animate="show" variants={v.group} className="flex flex-1 flex-col">
-          <AuthHeader className="mb-6" eyebrow={copy.eyebrow} title={copy.title} accent={copy.accent} sticker={copy.sticker} />
+          <AuthHeader className="mb-4" eyebrow={copy.eyebrow} title={copy.title} accent={copy.accent} sticker={copy.sticker} />
 
           {step === "name" && (
             <>
@@ -402,7 +402,7 @@ export default function SignupWizard() {
               />
               <motion.div
                 variants={v.item}
-                className="my-6 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2"
+                className="my-3 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2"
               >
                 <span className="ruler flex-1 text-cream/25" /> {t.auth.or} <span className="ruler flex-1 text-cream/25" />
               </motion.div>
@@ -421,7 +421,7 @@ export default function SignupWizard() {
                 </motion.div>
               </div>
               {error && step === "name" && <ShakeError>{error}</ShakeError>}
-              <motion.p variants={v.item} className="mt-8 text-center text-[15px] text-cream-2">
+              <motion.p variants={v.item} className="mt-4 text-center text-[15px] text-cream-2">
                 {t.auth.signup.switchText}{" "}
                 <Link href="/accedi" className="font-bold text-cream underline decoration-signal decoration-2 underline-offset-4">
                   {t.auth.signup.switchLink}
@@ -470,7 +470,7 @@ export default function SignupWizard() {
               Negli altri step sta subito sotto il contenuto, con lo stesso respiro (24px) degli altri blocchi. */}
           <motion.div
             variants={v.item}
-            className={step === "name" ? "flex min-h-[72px] flex-1 items-center justify-center" : "mt-6 flex justify-center"}
+            className={step === "name" ? "flex min-h-16 flex-1 items-center justify-center" : "mt-6 flex justify-center"}
           >
             {backButton}
           </motion.div>

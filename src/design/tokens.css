@@ -53,8 +53,8 @@
      (intro e splash) si lascia libero anche un margine in più (24px, solo sui telefoni con la fascia) */
   --safe-top-clear: calc(var(--safe-top) + min(var(--safe-top), 24px));
   /* margine alto delle schermate con contenuto a tutto schermo (accesso, registrazione, argomenti): sotto la fascia sfocata
-     di iOS 26 (si adatta da sola a ogni modello: isola, notch o niente) e mai meno di 44px; +20px per l'adesivo che sporge sopra la testata */
-  --top-pad: calc(max(var(--safe-top-clear), 44px) + 20px);
+     di iOS 26 (si adatta da sola a ogni modello: isola, notch o niente) e mai meno di 44px; +14px per l'adesivo che sporge sopra la testata */
+  --top-pad: calc(max(var(--safe-top-clear), 44px) + 14px);
   --nav-h: 64px; /* altezza della barra in basso, senza il margine di sicurezza */
 }
 

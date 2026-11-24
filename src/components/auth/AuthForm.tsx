@@ -84,11 +84,11 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       <RadarBackdrop still={Boolean(v.reduce)} />
 
       {/* tre spazi elastici uguali: titolo, modulo e piede si dividono l'altezza della pagina */}
-      <div aria-hidden className="min-h-4 flex-1" />
+      <div aria-hidden className="min-h-3 flex-1" />
 
       <AuthHeader eyebrow={c.eyebrow} title={c.title} accent={c.accent} sticker={c.sticker} />
 
-      <div aria-hidden className="min-h-6 flex-1" />
+      <div aria-hidden className="min-h-4 flex-1" />
 
       {checkMail ? (
         <motion.div
@@ -118,7 +118,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             </motion.p>
           )}
 
-          <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+          <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
             <motion.div variants={v.item}>
               <label htmlFor="email" className={LABEL}>
                 {t.auth.email}
@@ -197,7 +197,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
           <motion.div
             variants={v.item}
-            className="my-5 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2"
+            className="my-4 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2"
           >
             <span className="ruler flex-1 text-cream/25" /> {t.auth.or} <span className="ruler flex-1 text-cream/25" />
           </motion.div>
@@ -224,10 +224,10 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         </motion.div>
       )}
 
-      <div aria-hidden className="min-h-6 flex-1" />
+      <div aria-hidden className="min-h-4 flex-1" />
 
       {/* piede: cambio modulo e Indietro, in fondo alla pagina */}
-      <motion.footer variants={v.item} className="flex flex-col items-center gap-3">
+      <motion.footer variants={v.item} className="flex flex-col items-center gap-2">
         {!checkMail && (
           <p className="text-center text-[15px] text-cream-2">
             {c.switchText}{" "}
