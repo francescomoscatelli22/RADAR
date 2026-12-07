@@ -1,9 +1,23 @@
+import AppHeader from "@/components/nav/AppHeader";
+import BottomNav from "@/components/nav/BottomNav";
+import Toaster from "@/components/ui/Toaster";
+
 /*
-  Cornice dell'app vera e propria. Il 23/11/2026 il feed è stato svuotato ("Work in progress"):
-  per ora niente testata e niente schede in basso. AppHeader, BottomNav e Toaster restano in components/
-  e si rimettono qui quando il feed nuovo è pronto.
-  Le pagine di accesso e di scelta degli argomenti stanno fuori da questo gruppo.
+  Cornice dell'app vera e propria: testata in alto, tre schede in basso, notifiche brevi.
+  Le pagine di accesso e di scelta degli argomenti stanno fuori da questo gruppo (niente barre).
 */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto w-full max-w-[640px] flex-1">{children}</main>;
+  return (
+    <>
+      <AppHeader />
+      <main
+        className="mx-auto w-full max-w-[640px] flex-1 px-4 pt-5"
+        style={{ paddingBottom: "calc(var(--nav-h) + var(--safe-bottom) + 32px)" }}
+      >
+        {children}
+      </main>
+      <Toaster />
+      <BottomNav />
+    </>
+  );
 }

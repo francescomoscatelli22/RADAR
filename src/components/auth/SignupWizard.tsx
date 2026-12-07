@@ -161,7 +161,8 @@ export default function SignupWizard() {
     go(i + 1);
   };
 
-  const back = () => (i === 0 ? router.replace("/") : go(i - 1));
+  // al primo step "Indietro" riporta da dove si è arrivati (splash o Profilo)
+  const back = () => (i > 0 ? go(i - 1) : window.history.length > 1 ? router.back() : router.replace("/"));
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -209,7 +210,10 @@ export default function SignupWizard() {
 
   const finish = (name: string) => {
     setWelcome(name);
-    window.setTimeout(() => router.replace("/"), reduce ? 900 : 2000);
+    window.setTimeout(() => {
+      window.scrollTo(0, 0);
+      router.replace("/");
+    }, reduce ? 900 : 2000);
   };
 
   const create = async () => {
@@ -338,9 +342,13 @@ export default function SignupWizard() {
             <strong className="text-cream">{email.trim()}</strong>
             {t.auth.checkMailAfter}
           </p>
-          <Button href="/accedi" className="mt-5" variant="ghost">
-            {t.auth.goToSignIn}
-          </Button>
+          <p className="mt-3 text-cream-2">{t.auth.checkMailLater}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button onClick={() => router.replace("/")}>{t.auth.goToFeed}</Button>
+            <Button href="/accedi" variant="ghost">
+              {t.auth.goToSignIn}
+            </Button>
+          </div>
         </div>
       </main>
     );

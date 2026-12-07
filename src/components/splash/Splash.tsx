@@ -493,7 +493,16 @@ export default function Splash({
               <GitHubLogo />
               {t.withGithub}
             </button>
-            <p className="splash-note" role="status" style={{ top: u(684) }}>
+            <button
+              type="button"
+              className="splash-guest"
+              style={{ "--d": "0.5s", top: u(680) } as CSSProperties}
+              tabIndex={menu ? 0 : -1}
+              onClick={() => onChoose("/argomenti")}
+            >
+              {t.guest} →
+            </button>
+            <p className="splash-note" role="status" style={{ top: u(722) }}>
               {note}
             </p>
           </div>

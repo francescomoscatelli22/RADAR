@@ -43,17 +43,11 @@ const en = {
     firstTime: "FIRST TIME?",
     withGoogle: "Continue with Google",
     withGithub: "Continue with GitHub",
+    guest: "Explore without an account",
     providerSoon: (p: string) => `${p} is coming soon: sign-in isn't connected yet.`,
     sticker: { new: "NEW!", read: "READ!", hot: "HOT", onAir: "ON AIR" },
     points: "POINTS",
     hnThread: "HACKER NEWS · THREAD",
-  },
-
-  wip: {
-    eyebrow: "Raidar",
-    title: "Work in progress",
-    accent: "Your feed is on the radar.",
-    sticker: "soon!",
   },
 
   auth: {
@@ -79,6 +73,8 @@ const en = {
     checkMailBefore: "We sent a message to ",
     checkMailAfter: ". Open the link inside to confirm, then come back here.",
     goToSignIn: "Go to Sign in",
+    goToFeed: "Go to your feed",
+    checkMailLater: "Your topics and sources are already saved on this device: you can start reading now.",
     offBold: "Accounts aren't active yet.",
     offRest: " You can still use Raidar: topics and saved items stay on this device.",
     email: "Email",
@@ -453,17 +449,11 @@ const it: Messages = {
     firstTime: "PRIMA VOLTA?",
     withGoogle: "Continua con Google",
     withGithub: "Continua con GitHub",
+    guest: "Esplora senza account",
     providerSoon: (p) => `${p} arriva presto: va ancora collegato l'accesso.`,
     sticker: { new: "NUOVO!", read: "LEGGI!", hot: "HOT", onAir: "ON AIR" },
     points: "PUNTI",
     hnThread: "HACKER NEWS · THREAD",
-  },
-
-  wip: {
-    eyebrow: "Raidar",
-    title: "Work in progress",
-    accent: "Il tuo feed è sul radar.",
-    sticker: "presto!",
   },
 
   auth: {
@@ -489,6 +479,8 @@ const it: Messages = {
     checkMailBefore: "Ti abbiamo scritto a ",
     checkMailAfter: ". Apri il link nel messaggio per confermare, poi torna qui.",
     goToSignIn: "Vai ad Accedi",
+    goToFeed: "Vai al tuo feed",
+    checkMailLater: "Argomenti e fonti sono già salvati su questo dispositivo: puoi iniziare a leggere subito.",
     offBold: "Gli account non sono ancora attivi.",
     offRest: " Puoi usare Raidar lo stesso: argomenti e salvati restano su questo dispositivo.",
     email: "Email",

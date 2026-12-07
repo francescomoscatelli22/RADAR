@@ -34,6 +34,8 @@ export default function TopicPicker() {
 
   const save = () => {
     radar.setTopics(selected);
+    // la pagina degli argomenti è lunga: senza questo il feed si aprirebbe già scorso a metà
+    window.scrollTo(0, 0);
     router.replace("/");
   };
 
