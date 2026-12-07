@@ -102,13 +102,15 @@ type Props = {
   topics?: string[];
   sources?: string[];
   format: Format;
+  /** Formati alternati: niente separatori dei giorni (la lista non è in ordine di data). */
+  mix?: boolean;
   enabled?: boolean;
   /** Cosa mostrare se non c'è nessun contenuto. */
   empty: ReactNode;
 };
 
-export default function FeedView({ topics, sources, format, enabled = true, empty }: Props) {
-  const feed = useFeed({ topics, sources, format, enabled });
+export default function FeedView({ topics, sources, format, mix = false, enabled = true, empty }: Props) {
+  const feed = useFeed({ topics, sources, format, mix, enabled });
   const sentinel = useRef<HTMLDivElement>(null);
   const { hasMore, loadMore, savedScroll, rememberScroll } = feed;
   const now = useNow();
@@ -205,7 +207,7 @@ export default function FeedView({ topics, sources, format, enabled = true, empt
       <ul className="flex flex-col gap-5">
         {feed.items.map((item, i) => {
           const day = dayLabel(item.publishedAt, now, lang);
-          const divider = i === 0 || day !== dayLabel(feed.items[i - 1].publishedAt, now, lang);
+          const divider = !mix && (i === 0 || day !== dayLabel(feed.items[i - 1].publishedAt, now, lang));
           return (
             <Fragment key={item.id}>
               {divider && <DayDivider label={day} />}

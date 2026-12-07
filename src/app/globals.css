@@ -58,6 +58,36 @@ html.in-phone-frame body::-webkit-scrollbar {
   animation: radar-shimmer 1.6s linear infinite;
 }
 
+/* pop-up del segnale: sale dal basso, lo sfondo si scurisce */
+@keyframes radar-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes radar-dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sheet-up {
+  animation: radar-sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.sheet-dim {
+  animation: radar-dim 0.2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up,
+  .sheet-dim {
+    animation: none;
+  }
+}
+
 /* entrata delle card: sale di poco e appare (solo se il movimento è consentito) */
 @keyframes radar-rise {
   from {

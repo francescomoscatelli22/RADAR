@@ -14,6 +14,8 @@ export type FeedQuery = {
   topics?: string[];
   sources?: string[];
   format: Format;
+  /** true = i formati si alternano (vedi /api/feed, parametro mix). */
+  mix?: boolean;
   enabled: boolean;
 };
 
@@ -46,12 +48,13 @@ function writeCache(key: string, page: FeedPage) {
   }
 }
 
-async function fetchPage(q: Pick<FeedQuery, "topics" | "sources" | "format"> & { lang: string }, cursor: string | null, signal?: AbortSignal) {
+async function fetchPage(q: Pick<FeedQuery, "topics" | "sources" | "format" | "mix"> & { lang: string }, cursor: string | null, signal?: AbortSignal) {
   const qs = new URLSearchParams();
   qs.set("lang", q.lang); // il server traduce titoli e anteprime scritti in altre lingue
   if (q.topics?.length) qs.set("topics", q.topics.join(","));
   if (q.sources?.length) qs.set("sources", q.sources.join(","));
   if (q.format !== "all") qs.set("format", q.format);
+  else if (q.mix) qs.set("mix", "1");
   if (cursor) qs.set("cursor", cursor);
   qs.set("limit", "20");
   const res = await fetch(`/api/feed?${qs}`, { signal });
@@ -96,14 +99,16 @@ function mergeTranslations(items: FeedItem[], page: FeedPage): FeedItem[] {
   Memoria del feed finché l'app resta aperta: cambiando scheda e tornando indietro
   la lista ricompare subito, con tutte le pagine già caricate e nello stesso punto di scorrimento.
 */
+const newest = (items: FeedItem[]) => items.reduce((max, i) => Math.max(max, new Date(i.publishedAt).getTime()), 0);
+
 type Memory = { items: FeedItem[]; next: string | null; scrollY: number };
 const memory = new Map<string, Memory>();
 
 export function useFeed(query: FeedQuery) {
-  const { topics, sources, format, enabled } = query;
+  const { topics, sources, format, mix = false, enabled } = query;
   const lang = useLang();
   // la lingua fa parte della chiave: cambiandola, memoria e copia offline del feed non si mescolano
-  const key = JSON.stringify([topics ?? [], sources ?? [], format, lang]);
+  const key = JSON.stringify([topics ?? [], sources ?? [], format, mix, lang]);
   const [data, setData] = useState<Data | null>(() => {
     const m = memory.get(key);
     return m ? { key, items: m.items, next: m.next, status: "ready", offline: false } : null;
@@ -115,9 +120,9 @@ export function useFeed(query: FeedQuery) {
   const busy = useRef(false);
   const manual = useRef(false); // true = l'utente ha chiesto di ricaricare (allora si sostituisce tutto)
   // sempre l'ultima richiesta, senza dover rifare gli effetti a ogni render
-  const latest = useRef({ topics, sources, format, lang, key });
+  const latest = useRef({ topics, sources, format, mix, lang, key });
   useEffect(() => {
-    latest.current = { topics, sources, format, lang, key };
+    latest.current = { topics, sources, format, mix, lang, key };
   });
 
   useEffect(() => {
@@ -158,7 +163,7 @@ export function useFeed(query: FeedQuery) {
           const seen = new Set(kept.items.map((i) => i.id));
           const joins = page.items.some((i) => seen.has(i.id));
           if (joins) {
-            const top = new Date(kept.items[0].publishedAt).getTime();
+            const top = newest(kept.items);
             setFresh(page.items.filter((i) => !seen.has(i.id) && new Date(i.publishedAt).getTime() >= top));
             setData((prev) => (prev && prev.key === q.key ? { ...prev, offline: false } : prev));
             return;
@@ -251,8 +256,8 @@ export function useFeed(query: FeedQuery) {
         if (stop) return;
         const current = itemsRef.current;
         const seen = new Set(current.map((i) => i.id));
-        // solo quelli più recenti del primo della lista
-        const top = current[0] ? new Date(current[0].publishedAt).getTime() : 0;
+        // solo quelli più recenti del più recente in lista (nel feed alternato non è per forza il primo)
+        const top = newest(current);
         const news = page.items.filter((i) => !seen.has(i.id) && new Date(i.publishedAt).getTime() >= top);
         setFresh((old) => (old.length === news.length && old.every((o, k) => o.id === news[k].id) ? old : news));
       } catch {
@@ -273,10 +278,9 @@ export function useFeed(query: FeedQuery) {
     setData((prev) => {
       if (!prev) return prev;
       const seen = new Set(prev.items.map((i) => i.id));
-      const merged = [...fresh.filter((i) => !seen.has(i.id)), ...prev.items].sort(
-        (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-      );
-      return { ...prev, items: merged };
+      // i nuovi vanno in cima; il resto della lista non si riordina (resta l'alternanza dei formati)
+      const news = fresh.filter((i) => !seen.has(i.id)).sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
+      return { ...prev, items: [...news, ...prev.items] };
     });
     setFresh([]);
     window.scrollTo({ top: 0, behavior: "smooth" });

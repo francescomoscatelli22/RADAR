@@ -3,19 +3,21 @@
 import { memo, useState } from "react";
 import { PLATFORM_FORMAT, prettyDuration, shownText, thumbUrl, timeAgo, type FeedItem } from "@/lib/feed";
 import { LOCALE } from "@/lib/languages";
-import { radar, useIsFollowing, useIsSaved, useLang, useT } from "@/lib/store";
+import { radar, useIsFollowing, useLang, useT } from "@/lib/store";
 import { useNow } from "@/lib/clock";
 import { toast } from "@/lib/toast";
+import { openSignal } from "@/lib/sheet";
+import SocialBar from "./SocialBar";
 import Icon, { type IconName } from "@/components/ui/Icon";
 
 /*
-  Una card per formato, in stile zine: blocco di colore, bordo nero spesso, ombra dura.
-  Tutta la card è un link all'originale (il titolo ha un'area di tocco "stirata");
-  i tre pulsanti in basso (salva, segui la fonte, condividi) stanno sopra al link.
+  Una card per formato, in stile zine ma organizzata come un post di un social:
+  in alto la fonte (con "Segui"), poi il contenuto, in basso le azioni (mi piace, commenti, ricondividi, condividi, salva).
+  Toccando la card si apre il segnale per intero nel pop-up (SignalSheet): da lì si va alla fonte originale.
   Si salva solo titolo, anteprima e link: il contenuto resta sul sito originale.
 */
 
-const FORMAT_STYLE = {
+export const FORMAT_STYLE = {
   video: { icon: "play", bg: "bg-card-video" },
   article: { icon: "article", bg: "bg-card-article" },
   podcast: { icon: "headphones", bg: "bg-card-audio" },
@@ -27,7 +29,7 @@ const FORMAT_STYLE = {
  * Miniatura in tre tentativi: versione leggera (wsrv.nl) → immagine originale → niente.
  * Così se il servizio di ridimensionamento non risponde, l'immagine si vede lo stesso.
  */
-function Thumb({ src, width, height, className }: { src: string; width: number; height?: number; className: string }) {
+export function Thumb({ src, width, height, className }: { src: string; width: number; height?: number; className: string }) {
   const [step, setStep] = useState(0);
   const light = thumbUrl(src, width, height);
   const url = step === 0 ? light : step === 1 && light !== src ? src : null;
@@ -49,7 +51,7 @@ function Thumb({ src, width, height, className }: { src: string; width: number; 
 }
 
 /** "5 min": si aggiorna da sola ogni minuto, senza ridisegnare la card. */
-function TimeAgo({ iso }: { iso: string }) {
+export function TimeAgo({ iso }: { iso: string }) {
   const now = useNow();
   const lang = useLang();
   return (
@@ -59,76 +61,53 @@ function TimeAgo({ iso }: { iso: string }) {
   );
 }
 
-function ActionButton({
-  label,
-  pressed,
-  onClick,
-  children,
-}: {
-  label: string;
-  pressed?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
+/** Le release hanno titoli come "v0.40.17": davanti ci mettiamo il nome del progetto. */
+export function displayTitle(item: FeedItem, title: string) {
+  return item.platform === "github" && !title.toLowerCase().includes(item.source.name.toLowerCase()) ? `${item.source.name} ${title}` : title;
+}
+
+/** "Segui" accanto al nome della fonte (si annulla dalla notifica). */
+export function FollowPill({ item, tone }: { item: FeedItem; tone: "card" | "sheet" }) {
+  const following = useIsFollowing(item.source.id);
+  const m = useT();
+  const toggle = () => {
+    const f = { ids: [item.source.id], name: item.source.name, platform: item.platform };
+    radar.toggleFollow(f);
+    toast(following ? m.card.unfollowed(f.name) : m.card.followed(f.name), { label: m.undo, run: () => radar.toggleFollow(f) });
+  };
+  const colors =
+    tone === "card"
+      ? following
+        ? "border-card-ink bg-card-ink text-cream"
+        : "border-card-ink text-card-ink active:bg-card-ink/15"
+      : following
+        ? "border-signal bg-signal text-card-ink"
+        : "border-cream/60 text-cream active:bg-surface-2";
   return (
     <button
       type="button"
-      aria-label={label}
-      aria-pressed={pressed}
-      onClick={onClick}
-      className="relative z-10 grid size-11 place-items-center rounded-full transition-colors duration-150 active:bg-card-ink/15 aria-pressed:bg-card-ink aria-pressed:text-cream"
+      aria-pressed={following}
+      aria-label={following ? m.card.unfollowAria(item.source.name) : m.card.followAria(item.source.name)}
+      onClick={toggle}
+      // area di tocco alta 44 px, il bordo visibile è più basso
+      className="relative z-10 -my-2 flex h-11 shrink-0 items-center"
     >
-      {children}
+      <span className={`inline-flex h-7 items-center gap-1 rounded-full border-2 px-2.5 font-mono text-[11px] font-bold uppercase tracking-wide transition-colors duration-150 motion-reduce:transition-none ${colors}`}>
+        {following ? <Icon name="check" size={12} strokeWidth={3} /> : <Icon name="plus" size={12} strokeWidth={3} />}
+        {following ? m.social.following : m.social.follow}
+      </span>
     </button>
   );
 }
 
 function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
-  const isSaved = useIsSaved(item.id);
-  const following = useIsFollowing(item.source.id);
   const lang = useLang();
   const m = useT();
-  const t = m.card;
   // titolo e anteprima nella lingua dell'utente (se il server li ha tradotti), altrimenti l'originale
   const shown = shownText(item, lang);
-  const [copied, setCopied] = useState(false);
   const format = PLATFORM_FORMAT[item.platform];
   const fmt = FORMAT_STYLE[format];
-
-  const share = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: shown.title, url: item.url });
-        return;
-      }
-      await navigator.clipboard.writeText(item.url);
-      setCopied(true);
-      toast(t.linkCopied);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* l'utente ha chiuso il foglio di condivisione: niente da fare */
-    }
-  };
-
-  // ogni azione si può annullare subito dalla notifica in basso (utile se il tocco era sbagliato)
-  const toggleSaved = () => {
-    const at = radar.get().saved.findIndex((s) => s.id === item.id);
-    radar.toggleSaved(item);
-    if (at === -1) toast(t.savedToast, { label: m.undo, run: () => radar.toggleSaved(item) });
-    else toast(t.unsavedToast, { label: m.undo, run: () => radar.restoreSaved(item, at) });
-  };
-
-  const toggleFollow = () => {
-    const f = { ids: [item.source.id], name: item.source.name, platform: item.platform };
-    radar.toggleFollow(f);
-    toast(following ? t.unfollowed(f.name) : t.followed(f.name), { label: m.undo, run: () => radar.toggleFollow(f) });
-  };
-
-  // le release hanno titoli come "v0.40.17": davanti ci mettiamo il nome del progetto
-  const title =
-    item.platform === "github" && !shown.title.toLowerCase().includes(item.source.name.toLowerCase())
-      ? `${item.source.name} ${shown.title}`
-      : shown.title;
+  const title = displayTitle(item, shown.title);
   const isVideo = item.platform === "youtube";
   const isPodcast = item.platform === "podcast";
   const duration = isPodcast ? prettyDuration(item.meta.duration) : null;
@@ -138,8 +117,23 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
       className={`rise relative border-[3px] border-card-ink ${fmt.bg} text-card-ink shadow-zine transition-transform duration-100 active:translate-x-0.5 active:translate-y-0.5 motion-reduce:transition-none`}
       style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
     >
+      {/* chi lo pubblica, come l'autore di un post */}
+      <header className="flex items-center gap-2 px-4 pb-1 pt-3">
+        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-card-ink text-cream">
+          <Icon name={fmt.icon} size={14} strokeWidth={2.5} filled={isVideo} />
+        </span>
+        <p className="min-w-0 flex-1 truncate font-mono text-[11px] font-bold uppercase tracking-wide">
+          {item.source.name}
+          <span className="font-medium opacity-70">
+            {" · "}
+            <TimeAgo iso={item.publishedAt} />
+          </span>
+        </p>
+        <FollowPill item={item} tone="card" />
+      </header>
+
       {isVideo && item.image && (
-        <div className="relative aspect-video overflow-hidden border-b-[3px] border-card-ink bg-card-ink">
+        <div className="relative mt-2 aspect-video overflow-hidden border-y-[3px] border-card-ink bg-card-ink">
           <Thumb src={item.image} width={640} className="size-full object-cover" />
           <div className="halftone pointer-events-none absolute inset-0" />
           <span className="absolute inset-0 grid place-items-center">
@@ -150,11 +144,10 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
         </div>
       )}
 
-      <div className="flex gap-3 p-4 pb-2">
+      <div className="flex gap-3 px-4 pb-1 pt-2">
         <div className="min-w-0 flex-1">
-          <div className="mb-2 flex items-center gap-2">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 bg-card-ink px-2 py-1 font-mono text-[11px] font-bold uppercase leading-none tracking-[0.12em] text-cream">
-              <Icon name={fmt.icon} size={12} strokeWidth={2.5} filled={isVideo} />
               {m.formatOne[format]}
             </span>
             {item.platform === "hn" && item.meta.points !== undefined && (
@@ -167,35 +160,23 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
           </div>
 
           <h2 className="font-display text-xl font-extrabold leading-[1.15] tracking-tight [text-wrap:balance]">
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="line-clamp-4 after:absolute after:inset-0 after:content-['']"
+            {/* tutta la card apre il segnale: il pulsante del titolo ha un'area di tocco "stirata" su tutta la card */}
+            <button
+              type="button"
+              onClick={() => openSignal(item)}
+              aria-label={m.social.open(title)}
+              aria-haspopup="dialog"
+              className="text-left after:absolute after:inset-0 after:content-['']"
             >
-              {title}
-              <span className="sr-only">{t.newTab}</span>
-            </a>
+              <span className="line-clamp-4">{title}</span>
+            </button>
           </h2>
 
           {!isVideo && item.platform !== "hn" && shown.summary && (
             <p className="mt-2 line-clamp-3 font-reading text-[15px] leading-snug text-card-ink/80">{shown.summary}</p>
           )}
-
-          {item.platform === "hn" && (
-            <p className="mt-2 flex flex-wrap items-center gap-x-3 font-mono text-[11px] font-bold">
-              {item.meta.comments !== undefined && <span>{t.comments(item.meta.comments)}</span>}
-              {item.meta.discussionUrl && (
-                <a
-                  href={item.meta.discussionUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative z-10 inline-flex min-h-8 items-center underline underline-offset-2"
-                >
-                  {t.openDiscussion}
-                </a>
-              )}
-            </p>
+          {item.platform === "hn" && item.meta.comments !== undefined && (
+            <p className="mt-2 font-mono text-[11px] font-bold">{m.card.comments(item.meta.comments)}</p>
           )}
         </div>
 
@@ -209,34 +190,8 @@ function FeedCardBase({ item, index = 0 }: { item: FeedItem; index?: number }) {
         )}
       </div>
 
-      <footer className="flex items-center justify-between gap-2 pb-1 pl-4 pr-1">
-        <p className="min-w-0 truncate font-mono text-[11px] font-bold uppercase tracking-wide">
-          <i aria-hidden="true" className="mr-1.5 inline-block size-2 rounded-full bg-card-ink align-[-0.5px]" />
-          {item.source.name}
-          <span className="font-medium opacity-70">
-            {" · "}
-            <TimeAgo iso={item.publishedAt} />
-          </span>
-        </p>
-        <div className="flex shrink-0 items-center">
-          <ActionButton
-            label={following ? t.unfollowAria(item.source.name) : t.followAria(item.source.name)}
-            pressed={following}
-            onClick={toggleFollow}
-          >
-            <Icon name="eye" size={20} />
-          </ActionButton>
-          <ActionButton label={copied ? t.linkCopied : t.share} onClick={share}>
-            <Icon name={copied ? "check" : "share"} size={20} />
-          </ActionButton>
-          <ActionButton
-            label={isSaved ? t.unsave : t.save}
-            pressed={isSaved}
-            onClick={toggleSaved}
-          >
-            <Icon name="bookmark" size={20} filled={isSaved} />
-          </ActionButton>
-        </div>
+      <footer className="px-1.5 pb-1">
+        <SocialBar item={item} tone="card" />
       </footer>
     </article>
   );

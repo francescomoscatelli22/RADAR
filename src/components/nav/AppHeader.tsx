@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Icon from "@/components/ui/Icon";
 import RadarLogo from "@/components/ui/RadarLogo";
 import Wordmark from "@/components/ui/Wordmark";
 import { useT } from "@/lib/store";
 
 /*
-  Testata fissa: logo RAIDAR (radar della schermata iniziale) e il collegamento al profilo.
+  Testata fissa: logo RAIDAR (radar della schermata iniziale). Il profilo sta nella barra in basso.
   Altezza fissa 56 px (+ margine di sicurezza dell'iPhone): le barre dei filtri si appoggiano sotto.
 */
 export default function AppHeader() {
@@ -23,14 +22,6 @@ export default function AppHeader() {
         <Link href="/" aria-label={t.home} className="flex items-center gap-2.5">
           <RadarLogo size={30} />
           <Wordmark className="text-lg" />
-        </Link>
-        <Link
-          href="/profilo"
-          transitionTypes={["nav-forward"]}
-          aria-label={t.profile}
-          className="-mr-2 grid size-11 place-items-center rounded-full text-cream-2 transition-colors duration-150 active:bg-surface-2 motion-reduce:transition-none"
-        >
-          <Icon name="user" size={24} />
         </Link>
       </div>
     </header>

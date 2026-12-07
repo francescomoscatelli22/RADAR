@@ -1,12 +1,6 @@
-import Saved from "@/components/saved/Saved";
-import PageTransition from "@/components/nav/PageTransition";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Saved · Raidar" };
-
+// I Salvati ora sono una scheda del profilo: il vecchio indirizzo porta lì.
 export default function Salvati() {
-  return (
-    <PageTransition>
-      <Saved />
-    </PageTransition>
-  );
+  redirect("/profilo?tab=saved");
 }

@@ -61,6 +61,7 @@ export default function ForYou() {
       <FeedView
         topics={topics}
         format={format}
+        mix={format === "all"}
         empty={
           <EmptyState
             label={t.emptyLabel}
