@@ -379,6 +379,22 @@ const en = {
     changeTopics: "Change topics",
   },
 
+  recap: {
+    eyebrow: "Today's radar",
+    title: "Your RAIDAR for today",
+    accent: (n: number) => `${n} signals in about a minute`,
+    preparing: "Preparing today's radar…",
+    preparingNext: "Today's is on its way",
+    play: "Play today's radar",
+    pause: "Pause",
+    seek: "Position in the audio",
+    voiceNote: "",
+    showText: "Read the text",
+    hideText: "Hide the text",
+    sources: "Signals in this episode",
+    madeBy: (text: string, voice: string) => `Written and read by AI (${text} + ${voice}), only from the signals above`,
+  },
+
   feed: {
     filterAria: "Filter by format",
     loading: "Loading signals",
@@ -851,6 +867,22 @@ const it: Messages = {
     emptyTextFormat: "Il radar non ha captato niente di questo formato nei tuoi argomenti.",
     allFormats: "Tutti i formati",
     changeTopics: "Cambia argomenti",
+  },
+
+  recap: {
+    eyebrow: "Il radar di oggi",
+    title: "Il tuo RAIDAR di oggi",
+    accent: (n) => `${n} segnali in circa un minuto`,
+    preparing: "Preparo il radar di oggi…",
+    preparingNext: "Quello di oggi sta arrivando",
+    play: "Ascolta il radar di oggi",
+    pause: "Pausa",
+    seek: "Punto dell'audio",
+    voiceNote: "La voce è in inglese: il testo in italiano è qui sotto.",
+    showText: "Leggi il testo",
+    hideText: "Nascondi il testo",
+    sources: "I segnali di questa puntata",
+    madeBy: (text, voice) => `Scritto e letto dall'IA (${text} + ${voice}), solo dai segnali qui sopra`,
   },
 
   feed: {

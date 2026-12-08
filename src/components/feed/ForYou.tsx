@@ -14,6 +14,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import { FeedCardSkeleton } from "./FeedCard";
 import FeedView from "./FeedView";
 import FormatFilter from "./FormatFilter";
+import RecapCard from "./RecapCard";
 
 /** La scheda "Per te": feed cronologico degli argomenti scelti. */
 export default function ForYou() {
@@ -57,6 +58,7 @@ export default function ForYou() {
           </Link>
         }
       />
+      <RecapCard />
       <FormatFilter value={format} onChange={setFormat} />
       <FeedView
         topics={topics}

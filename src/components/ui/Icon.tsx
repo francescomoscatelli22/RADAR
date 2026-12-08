@@ -38,6 +38,7 @@ const PATHS = {
     </>
   ),
   play: <path d="M8 5.5v13l11-6.5-11-6.5Z" />,
+  pause: <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />,
   headphones: (
     <>
       <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
