@@ -19,7 +19,7 @@ export default function AppHeader() {
       {/* scala graduata sul bordo basso (assoluta: non cambia l'altezza della testata) */}
       <span aria-hidden="true" className="ruler absolute inset-x-0 bottom-0 text-cream/20" />
       <div className="mx-auto flex h-14 max-w-[640px] items-center justify-between px-4">
-        <Link href="/" aria-label={t.home} className="flex items-center gap-2.5">
+        <Link href="/" aria-label={t.home} className="flex min-h-11 items-center gap-2.5">
           <RadarLogo size={30} />
           <Wordmark className="text-lg" />
         </Link>

@@ -263,7 +263,7 @@ export default function TopicChooser({
                             <button
                               type="button"
                               onClick={() => toggleArea(openArea)}
-                              className="shrink-0 py-2 font-mono text-xs font-bold uppercase tracking-wide text-cream underline decoration-signal decoration-2 underline-offset-4"
+                              className="min-h-11 shrink-0 font-mono text-xs font-bold uppercase tracking-wide text-cream underline decoration-signal decoration-2 underline-offset-4"
                             >
                               {openArea.leaves.every(isOn) ? t.topics.clearAll : t.topics.selectAll}
                             </button>

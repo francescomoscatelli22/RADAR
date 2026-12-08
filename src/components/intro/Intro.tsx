@@ -245,6 +245,8 @@ function LanguageButton({ label, onPress }: { label: string; onPress: () => void
           e.stopPropagation();
           onPress();
         }}
+        // area di tocco più grande del disegno: sugli schermi bassi l'intro si rimpicciolisce (iPhone SE: 40 → 30 px)
+        className="relative after:absolute after:-inset-2.5 after:content-['']"
         style={{
           pointerEvents: "auto",
           display: "inline-flex",

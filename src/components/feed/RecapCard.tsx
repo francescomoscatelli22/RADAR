@@ -146,49 +146,50 @@ export default function RecapCard() {
         <span className="w-9 text-right font-mono text-[11px] font-bold tabular-nums text-cream-2">{clock(duration)}</span>
       </div>
 
-      {lang !== recap.audioLang && t.voiceNote && <p className="px-4 pt-2 font-reading text-sm text-cream-2">{t.voiceNote}</p>}
+      {/* chiusa la card resta bassa (sugli schermi piccoli si vede anche il feed sotto): testo e segnali con un tocco */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="recap-more"
+        onClick={() => setOpen((o) => !o)}
+        className="mt-3 flex min-h-11 w-full items-center gap-2 border-t-[3px] border-cream/15 px-4 font-mono text-[11px] font-bold uppercase tracking-wide text-cream"
+      >
+        <Icon name="article" size={16} />
+        <span className="flex-1 text-left">{open ? t.hideText : t.showText(recap.items.length)}</span>
+        <Icon name="back" size={14} strokeWidth={3} className={open ? "rotate-90" : "-rotate-90"} />
+      </button>
 
-      <div className="px-4 pt-3">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-          className="flex min-h-11 items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wide text-cream"
-        >
-          <Icon name="article" size={16} />
-          {open ? t.hideText : t.showText}
-        </button>
-        {open && <p className="pb-2 font-reading text-[15px] leading-relaxed text-cream">{recap.text}</p>}
-      </div>
-
-      <div className="px-4 pb-3 pt-1">
-        <Readout className="text-cream-2">{t.sources}</Readout>
-        <ol className="mt-2 flex flex-col">
-          {recap.items.map((item, i) => (
-            <li key={item.id} className="border-t border-cream/10 first:border-t-0">
-              <button
-                type="button"
-                onClick={() => openSignal(item)}
-                aria-haspopup="dialog"
-                className="flex min-h-11 w-full items-baseline gap-3 py-2 text-left"
-              >
-                <span className="font-mono text-[11px] font-bold text-signal">{String(i + 1).padStart(2, "0")}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2">{item.source.name}</span>
-                  <span className="line-clamp-2 font-display text-[15px] font-bold leading-snug">
-                    {displayTitle(item, shownText(item, lang).title)}
+      {open && (
+        <div id="recap-more" className="px-4 pb-1">
+          {lang !== recap.audioLang && t.voiceNote && <p className="font-reading text-sm italic text-cream-2">{t.voiceNote}</p>}
+          <p className="pb-3 pt-2 font-reading text-[15px] leading-relaxed text-cream">{recap.text}</p>
+          <Readout className="text-cream-2">{t.sources}</Readout>
+          <ol className="mt-2 flex flex-col">
+            {recap.items.map((item, i) => (
+              <li key={item.id} className="border-t border-cream/10 first:border-t-0">
+                <button
+                  type="button"
+                  onClick={() => openSignal(item)}
+                  aria-haspopup="dialog"
+                  className="flex min-h-11 w-full items-baseline gap-3 py-2 text-left"
+                >
+                  <span className="font-mono text-[11px] font-bold text-signal">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-mono text-[11px] font-bold uppercase tracking-wide text-cream-2">{item.source.name}</span>
+                    <span className="line-clamp-2 font-display text-[15px] font-bold leading-snug">
+                      {displayTitle(item, shownText(item, lang).title)}
+                    </span>
                   </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <p className="border-t-[3px] border-cream/15 px-4 py-2.5 font-mono text-[11px] leading-snug text-cream-2">
-        <Icon name="sparkle" size={12} className="mr-1.5 inline -translate-y-px" />
-        {t.madeBy(modelName(recap.models.text), modelName(recap.models.voice))}
-      </p>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p className="border-t border-cream/10 py-2.5 font-mono text-[11px] leading-snug text-cream-2">
+            <Icon name="sparkle" size={12} className="mr-1.5 inline -translate-y-px" />
+            {t.madeBy(modelName(recap.models.text), modelName(recap.models.voice))}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

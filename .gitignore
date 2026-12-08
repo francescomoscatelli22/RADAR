@@ -43,3 +43,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# strumento di controllo schermi: immagini generate
+design/devices/out/

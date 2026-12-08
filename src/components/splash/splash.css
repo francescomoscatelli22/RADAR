@@ -925,6 +925,13 @@
   outline-offset: 2px;
 }
 
+/* l'area di tocco resta di almeno 44 px anche quando l'artboard si rimpicciolisce (iPhone SE, Android bassi) */
+.splash-guest::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2)) 0;
+}
+
 .splash:not([data-stage="intro"]) .splash-guest {
   animation: sp-fade-up 0.45s var(--d, 0s) cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
 }
